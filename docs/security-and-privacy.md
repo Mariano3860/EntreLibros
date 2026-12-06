@@ -4,6 +4,9 @@
 
 - Cookie de sesión, middleware de autenticación y autorización por propietario,
   participante, rol o bloqueo bidireccional.
+- El cierre de sesión elimina la cookie incluso si ya no es válida y limpia los
+  datos de sesión de la interfaz tras la respuesta exitosa. El token JWT no se
+  revoca en el servidor: una copia conservada sigue siendo válida hasta vencer.
 - CORS para el origen configurado, comprobación de Origin en mutaciones, Helmet,
   límites de payload y errores públicos sin detalles internos.
 - SQL parametrizado en repositories, timeouts para proveedores externos y

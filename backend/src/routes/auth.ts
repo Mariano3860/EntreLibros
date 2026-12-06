@@ -122,11 +122,12 @@ router.post('/login', async (req, res) => {
     .json({ user: publicUser, message: 'auth.success.login' });
 });
 
-router.post('/logout', authenticate, (req: AuthenticatedRequest, res) => {
+router.post('/logout', (_req, res) => {
   res.clearCookie('sessionToken', {
     httpOnly: true,
     sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
     secure: process.env.NODE_ENV === 'production',
+    path: '/',
   });
   res.status(200).json({ message: 'auth.success.logout' });
 });

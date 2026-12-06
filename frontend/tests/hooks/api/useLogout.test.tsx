@@ -1,67 +1,77 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, renderHook } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
-import { MemoryRouter } from 'react-router-dom'
-import { useNavigate } from 'react-router-dom'
+import { act, renderHook, waitFor } from '@testing-library/react'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { toast } from 'react-toastify'
-import { describe, expect, test, vi } from 'vitest'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { server } from '@mocks/server'
-import { apiRouteMatcher } from '@mocks/handlers/utils'
-import { RELATIVE_API_ROUTES } from '@src/api/routes'
 import { AuthQueryKeys } from '@src/constants/constants'
+import { AuthProvider, useAuth } from '@src/contexts/auth/AuthContext'
 import { useLogout } from '@src/hooks/api/useLogout'
 
-vi.mock('react-router-dom', async () => {
-  const actual =
-    await vi.importActual<typeof import('react-router-dom')>('react-router-dom')
-  return { ...actual, useNavigate: vi.fn() }
-})
-
-vi.mock('react-toastify', () => ({
-  toast: { error: vi.fn() },
-}))
+const logoutRequest = vi.hoisted(() => vi.fn())
+vi.mock('@src/api/auth/logout.service', () => ({ logout: logoutRequest }))
+vi.mock('react-toastify', () => ({ toast: { error: vi.fn() } }))
 
 describe('useLogout', () => {
-  test('removes auth data and navigates on success', async () => {
-    const queryClient = new QueryClient()
-    queryClient.setQueryData([AuthQueryKeys.AUTH], { id: '1' })
-    const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <MemoryRouter>
-        <QueryClientProvider client={queryClient}>
-          {children}
-        </QueryClientProvider>
-      </MemoryRouter>
-    )
-    const navigate = vi.fn()
-    vi.mocked(useNavigate).mockReturnValue(navigate)
-
-    const { result } = renderHook(() => useLogout(), { wrapper })
-    await act(async () => {
-      await result.current.mutateAsync()
-    })
-    expect(queryClient.getQueryData([AuthQueryKeys.AUTH])).toBeUndefined()
-    expect(navigate).toHaveBeenCalledWith('/login', { replace: true })
+  beforeEach(() => {
+    logoutRequest.mockReset()
   })
 
-  test('shows toast on error', async () => {
-    const queryClient = new QueryClient()
+  test('updates an active auth observer and removes private cached data on success', async () => {
+    logoutRequest.mockResolvedValue(undefined)
+    const client = new QueryClient({
+      defaultOptions: { queries: { staleTime: Infinity, retry: false } },
+    })
+    client.setQueryData([AuthQueryKeys.AUTH], {
+      id: 1,
+      email: 'demo@example.com',
+    })
+    client.setQueryData(['messages'], ['private'])
     const wrapper = ({ children }: { children: React.ReactNode }) => (
       <MemoryRouter>
-        <QueryClientProvider client={queryClient}>
-          {children}
+        <QueryClientProvider client={client}>
+          <AuthProvider>{children}</AuthProvider>
         </QueryClientProvider>
       </MemoryRouter>
     )
-    server.use(
-      http.post(apiRouteMatcher(RELATIVE_API_ROUTES.AUTH.LOGOUT), () =>
-        HttpResponse.json({}, { status: 500 })
-      )
+    const { result } = renderHook(
+      () => ({ auth: useAuth(), logout: useLogout(), location: useLocation() }),
+      { wrapper }
     )
-    const { result } = renderHook(() => useLogout(), { wrapper })
+    expect(result.current.auth.isAuthenticated).toBe(true)
     await act(async () => {
-      await expect(result.current.mutateAsync()).rejects.toThrow()
+      await result.current.logout.mutateAsync()
     })
+    await waitFor(() => expect(result.current.auth.isAuthenticated).toBe(false))
+    expect(client.getQueryData(['messages'])).toBeUndefined()
+    expect(result.current.location.pathname).toBe('/login')
+  })
+
+  test('retains the authenticated state if the logout request fails', async () => {
+    logoutRequest.mockRejectedValue(new Error('Network error'))
+    const client = new QueryClient({
+      defaultOptions: { queries: { staleTime: Infinity, retry: false } },
+    })
+    client.setQueryData([AuthQueryKeys.AUTH], {
+      id: 1,
+      email: 'demo@example.com',
+    })
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <MemoryRouter>
+        <QueryClientProvider client={client}>
+          <AuthProvider>{children}</AuthProvider>
+        </QueryClientProvider>
+      </MemoryRouter>
+    )
+    const { result } = renderHook(
+      () => ({ auth: useAuth(), logout: useLogout() }),
+      { wrapper }
+    )
+    await expect(result.current.logout.mutateAsync()).rejects.toThrow(
+      'Network error'
+    )
+    expect(result.current.auth.isAuthenticated).toBe(true)
+    expect(client.getQueryData([AuthQueryKeys.AUTH])).toMatchObject({ id: 1 })
     expect(toast.error).toHaveBeenCalled()
   })
 })
