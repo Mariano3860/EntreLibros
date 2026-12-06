@@ -32,16 +32,22 @@ a write connection. The thirteen seeded accounts share the local-only password
 
 - 13 human profiles with aliases, interests, Spanish language, neighborhood
   visibility and public profile-photo references.
-- 30 ISBN-keyed bibliographic books with Open Library cover references.
+- 30 ISBN-keyed bibliographic books with Open Library cover references selected
+  for the matching title and author. Some images depict another edition or
+  language; the sample ISBN and publication metadata have not been verified.
 - 39 public offer, sale and want listings, each with an Open Library cover,
   a contextual image and, when
   applicable, a book-corner relationship.
-- 8 consented, editorially approved corners with approximate PostGIS points,
-  rules, schedules, photos and metrics.
+- 12 demonstration corners with approximate PostGIS points, rules, schedules
+  and illustrative photos. Four fictional examples cover Triana and Alameda
+  in Seville, and Nueva Córdoba and Güemes in Córdoba, Argentina. Their
+  addresses and schedules are fictional; the photos are not of those places.
 - Mutual follows, stories, likes and comments used by discovery and privacy
   queries.
 - A conversation between every pair of demo profiles (78 total), with book
-  attachments, read positions and private drafts.
+  attachments, example swap bubbles and private drafts. Re-running the seed
+  preserves existing drafts and read positions. Expired demo listings are
+  renewed for 30 days when the dataset is loaded again.
 - Proposed, confirmed, completed and cancelled agreement journeys, including
   versions, items, acceptances, events, outcomes and notifications.
 - Twelve agreement journeys and six analytics events covering publication, contact, agreement and outcome

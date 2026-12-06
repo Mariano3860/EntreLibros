@@ -58,6 +58,27 @@ BEGIN
   END LOOP;
 END $seed_books$;
 
+-- Covers are selected by matching the work and author in Open Library. They
+-- may depict a different edition or language from the sample metadata.
+UPDATE books b SET cover_url = 'https://covers.openlibrary.org/b/' || v.cover || '-L.jpg?default=false'
+FROM seed_books s JOIN (VALUES
+  ('9788437604794','id/1047466'), ('9788437604947','id/12627383'),
+  ('9788499890944','id/9267242'), ('9788478887194','id/13499066'),
+  ('9788491050299','id/13574150'), ('9788437604944','id/8489859'),
+  ('9788420633111','id/14408958'), ('9788408172179','id/10107644'),
+  ('9788416517271','id/8354226'), ('9788497592208','id/3205226'),
+  ('9788401337208','id/11480483'), ('9788499926223','id/8634250'),
+  ('9788498382372','id/14171421'), ('9788445000760','id/10618463'),
+  ('9788417347087','id/9157544'), ('9788497592457','id/10096404'),
+  ('9788497594257','id/12993656'), ('9788497592444','id/12648921'),
+  ('9788417860791','id/9689877'), ('9788439722464','id/3706128'),
+  ('9788483468680','id/198120'), ('9788439722341','id/10513792'),
+  ('9788418015855','id/10226290'), ('9788497595728','id/7412625'),
+  ('9788439724703','id/13693'), ('9788413621658','id/10701377'),
+  ('9788413140326','id/12325817'), ('9788466347994','id/7258972'),
+  ('9788423360793','id/8257938'), ('9788423354273','id/7881423')
+) AS v(isbn, cover) ON v.isbn = s.isbn WHERE b.id = s.id;
+
 DO $seed_corners$
 DECLARE item RECORD; owner_id INTEGER;
 BEGIN
@@ -76,6 +97,28 @@ BEGIN
   END LOOP;
 END $seed_corners$;
 
+-- Fictional demonstration points; photographs illustrate reading spaces, not the locations.
+INSERT INTO community_corners (id, name, scope, host_alias, internal_contact, rules, schedule, visibility_preference, address_street, address_number, address_postal_code, status, draft, consent, location, editorial_status, owner_id)
+SELECT v.id::uuid, v.name, 'public', u.name, v.contact, v.rules, v.schedule, 'approximate', v.street, v.number, v.postal, 'active', false, true, ST_SetSRID(ST_MakePoint(v.lon, v.lat), 4326)::geography, 'approved', u.id
+FROM (VALUES
+  ('ca089a74-4dfc-4531-a04c-883d3cd2233a', 'Rincón de Triana (demo)', 'clara@entrelibros.com', 'triana@entrelibros.com', 'Narrativa andaluza e intercambio entre lectores.', 'Sábados de 11:00 a 13:00', 'Triana', '1', '41010', -5.994, 37.385),
+  ('da089a74-4dfc-4531-a04c-883d3cd2233a', 'Lecturas en Alameda (demo)', 'elena@entrelibros.com', 'alameda@entrelibros.com', 'Poesía y lecturas compartidas.', 'Viernes de 18:00 a 20:00', 'Alameda', '1', '41002', -5.993, 37.401),
+  ('ea089a74-4dfc-4531-a04c-883d3cd2233a', 'Rincón de Nueva Córdoba (demo)', 'ana@entrelibros.com', 'nueva-cordoba@entrelibros.com', 'Lecturas familiares y literatura argentina.', 'Sábados de 10:00 a 12:00', 'Nueva Córdoba', '1', '5000', -64.187, -31.429),
+  ('fa089a74-4dfc-4531-a04c-883d3cd2233a', 'Mesa de libros de Güemes (demo)', 'pablo@entrelibros.com', 'guemes-cordoba@entrelibros.com', 'Narrativa latinoamericana y encuentros de barrio.', 'Domingos de 16:00 a 18:00', 'Güemes', '1', '5000', -64.194, -31.425)
+) AS v(id, name, email, contact, rules, schedule, street, number, postal, lon, lat)
+JOIN seed_users s ON s.email = v.email JOIN users u ON u.id = s.id
+ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, rules = EXCLUDED.rules, schedule = EXCLUDED.schedule, location = EXCLUDED.location, owner_id = EXCLUDED.owner_id;
+
+INSERT INTO community_corner_photos (id, corner_id, external_id, url, is_primary)
+SELECT gen_random_uuid(), v.id::uuid, 'local-demo-' || v.slug, v.photo, true
+FROM (VALUES
+  ('ca089a74-4dfc-4531-a04c-883d3cd2233a', 'triana', 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=85'),
+  ('da089a74-4dfc-4531-a04c-883d3cd2233a', 'alameda', 'https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=1200&q=85'),
+  ('ea089a74-4dfc-4531-a04c-883d3cd2233a', 'nueva-cordoba', 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1200&q=85'),
+  ('fa089a74-4dfc-4531-a04c-883d3cd2233a', 'guemes-cordoba', 'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1200&q=85')
+) AS v(id, slug, photo)
+WHERE NOT EXISTS (SELECT 1 FROM community_corner_photos p WHERE p.corner_id = v.id::uuid AND p.is_primary);
+
 DO $seed_listings$
 DECLARE item RECORD; v_listing_id INTEGER; v_corner_id UUID;
 BEGIN
@@ -92,7 +135,16 @@ BEGIN
     END IF;
     INSERT INTO seed_listings (key, id, user_id, book_id) VALUES (item.email || '|' || item.isbn || '|' || item.type || '|' || COALESCE(item.corner, 'none'), v_listing_id, item.user_id, item.book_id) ON CONFLICT (key) DO UPDATE SET id = EXCLUDED.id, user_id = EXCLUDED.user_id, book_id = EXCLUDED.book_id;
   END LOOP;
+  -- Renew only the explicit walkthrough listings; do not touch other publications.
+  UPDATE book_listings listing SET expires_at = NOW() + INTERVAL '30 days'
+  FROM seed_listings seeded
+  WHERE listing.id = seeded.id AND listing.status = 'available'
+    AND listing.expires_at IS NOT NULL AND listing.expires_at <= NOW();
   INSERT INTO book_listing_images (book_listing_id, url, is_primary, source, metadata) SELECT listing.id, book.cover_url, true, 'open-library', jsonb_build_object('localDemo', true, 'isbn', book.isbn, 'role', 'cover') FROM seed_listings seeded JOIN book_listings listing ON listing.id = seeded.id JOIN books book ON book.id = listing.book_id WHERE book.cover_url IS NOT NULL AND NOT EXISTS (SELECT 1 FROM book_listing_images image WHERE image.book_listing_id = listing.id AND image.is_primary = true);
+  UPDATE book_listing_images image SET url = book.cover_url
+  FROM seed_listings seeded JOIN books book ON book.id = seeded.book_id
+  WHERE image.book_listing_id = seeded.id AND image.is_primary = true
+    AND image.source = 'open-library' AND image.metadata->>'localDemo' = 'true';
   INSERT INTO book_listing_images (book_listing_id, url, is_primary, source, metadata) SELECT listing.id, CASE MOD(listing.id, 4) WHEN 0 THEN 'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1200&q=85' WHEN 1 THEN 'https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=1200&q=85' WHEN 2 THEN 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1200&q=85' ELSE 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=85' END, false, 'unsplash', jsonb_build_object('localDemo', true, 'role', 'context') FROM seed_listings seeded JOIN book_listings listing ON listing.id = seeded.id WHERE NOT EXISTS (SELECT 1 FROM book_listing_images image WHERE image.book_listing_id = listing.id AND image.metadata->>'role' = 'context');
 END $seed_listings$;
 
@@ -124,10 +176,40 @@ BEGIN
     SELECT book.id, book.title, book.author, book.cover_url INTO v_book_id, v_book_title, v_book_author, v_cover_url FROM seed_listings listing JOIN books book ON book.id = listing.book_id WHERE listing.user_id = item.user_a ORDER BY listing.id LIMIT 1;
     IF NOT EXISTS (SELECT 1 FROM messages WHERE conversation_id = v_conversation_id AND client_key = v_client_prefix || '-1') THEN UPDATE conversations SET last_message_sequence = last_message_sequence + 1, updated_at = NOW() WHERE id = v_conversation_id RETURNING last_message_sequence INTO v_sequence; INSERT INTO messages (conversation_id, sender_id, sequence, client_key, body, attachment_metadata) VALUES (v_conversation_id, item.user_a, v_sequence, v_client_prefix || '-1', 'Hola, vi que también participás en EntreLibros. ¿Te interesa conversar sobre este libro y pensar una propuesta?', jsonb_build_object('kind','book','bookId',v_book_id::TEXT,'title',v_book_title,'author',v_book_author,'coverUrl',v_cover_url)); END IF;
     IF NOT EXISTS (SELECT 1 FROM messages WHERE conversation_id = v_conversation_id AND client_key = v_client_prefix || '-2') THEN UPDATE conversations SET last_message_sequence = last_message_sequence + 1, updated_at = NOW() WHERE id = v_conversation_id RETURNING last_message_sequence INTO v_sequence; INSERT INTO messages (conversation_id, sender_id, sequence, client_key, body) VALUES (v_conversation_id, item.user_b, v_sequence, v_client_prefix || '-2', '¡Sí! Me gusta la propuesta. Revisemos el estado, elegimos un rincón y confirmamos antes de encontrarnos.'); END IF;
-    UPDATE conversation_participants SET last_read_sequence = CASE WHEN user_id = item.user_a THEN 1 ELSE 0 END WHERE conversation_id = v_conversation_id;
-    INSERT INTO message_drafts (conversation_id, author_id, body, revision) VALUES (v_conversation_id, item.user_a, 'Tengo otra opción para el intercambio; te comparto foto y coordinamos el horario.', 1) ON CONFLICT (conversation_id, author_id) DO UPDATE SET body = EXCLUDED.body, revision = message_drafts.revision + 1, updated_at = NOW();
+    UPDATE messages SET attachment_metadata = attachment_metadata || jsonb_build_object('key','local-demo-book','contentType','application/json','size',1)
+    WHERE conversation_id = v_conversation_id AND client_key = v_client_prefix || '-1' AND attachment_metadata->>'kind' = 'book';
+    IF NOT EXISTS (SELECT 1 FROM messages WHERE conversation_id = v_conversation_id AND client_key = v_client_prefix || '-3') THEN
+      UPDATE conversations SET last_message_sequence = last_message_sequence + 1, updated_at = NOW() WHERE id = v_conversation_id RETURNING last_message_sequence INTO v_sequence;
+      INSERT INTO messages (conversation_id, sender_id, sequence, client_key, body, attachment_metadata)
+      SELECT v_conversation_id, item.user_a, v_sequence, v_client_prefix || '-3', 'Te comparto una idea de intercambio. ¿Qué te parece?',
+        jsonb_build_object('key','local-demo-swap','contentType','application/json','size',1,'kind','swap',
+          'offered', jsonb_build_object('id', a.id::TEXT, 'title', ba.title, 'author', ba.author, 'coverUrl', COALESCE(ba.cover_url,''), 'ownerId', item.user_a),
+          'requested', jsonb_build_object('id', b.id::TEXT, 'title', bb.title, 'author', bb.author, 'coverUrl', COALESCE(bb.cover_url,''), 'ownerId', item.user_b),
+          'note','Podemos conversar el estado y el lugar de encuentro.')
+      FROM LATERAL (SELECT id, book_id FROM seed_listings WHERE user_id = item.user_a ORDER BY id LIMIT 1) a
+      JOIN books ba ON ba.id = a.book_id
+      CROSS JOIN LATERAL (SELECT id, book_id FROM seed_listings WHERE user_id = item.user_b ORDER BY id LIMIT 1) b
+      JOIN books bb ON bb.id = b.book_id;
+    END IF;
+    INSERT INTO message_drafts (conversation_id, author_id, body, revision) VALUES (v_conversation_id, item.user_a, 'Tengo otra opción para el intercambio; te comparto foto y coordinamos el horario.', 1) ON CONFLICT (conversation_id, author_id) DO NOTHING;
   END LOOP;
 END $seed_conversations$;
+
+-- Refresh only attachments generated by this local dataset.
+UPDATE messages m SET attachment_metadata = jsonb_set(m.attachment_metadata, '{coverUrl}', to_jsonb(b.cover_url))
+FROM seed_books s JOIN books b ON b.id = s.id
+WHERE m.client_key LIKE 'local-demo-%' AND m.attachment_metadata->>'kind' = 'book'
+  AND m.attachment_metadata->>'bookId' = b.id::TEXT AND b.cover_url IS NOT NULL;
+
+UPDATE messages m SET attachment_metadata = jsonb_set(
+  jsonb_set(m.attachment_metadata, '{offered,coverUrl}', to_jsonb(offered_book.cover_url)),
+  '{requested,coverUrl}', to_jsonb(requested_book.cover_url))
+FROM seed_listings offered JOIN books offered_book ON offered_book.id = offered.book_id,
+     seed_listings requested JOIN books requested_book ON requested_book.id = requested.book_id
+WHERE m.client_key LIKE 'local-demo-%' AND m.attachment_metadata->>'kind' = 'swap'
+  AND m.attachment_metadata#>>'{offered,id}' = offered.id::TEXT
+  AND m.attachment_metadata#>>'{requested,id}' = requested.id::TEXT
+  AND offered_book.cover_url IS NOT NULL AND requested_book.cover_url IS NOT NULL;
 
 DO $seed_agreements$
 DECLARE item RECORD; v_agreement_id BIGINT; v_version INTEGER; v_proposer_listing INTEGER; v_participant_listing INTEGER; v_state TEXT;

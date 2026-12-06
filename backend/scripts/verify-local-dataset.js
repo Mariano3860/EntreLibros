@@ -76,7 +76,9 @@ async function main() {
           '4a089a74-4dfc-4531-a04c-883d3cd2233a','5a089a74-4dfc-4531-a04c-883d3cd2233a',
           '6a089a74-4dfc-4531-a04c-883d3cd2233a','7a089a74-4dfc-4531-a04c-883d3cd2233a',
           '8a089a74-4dfc-4531-a04c-883d3cd2233a','9a089a74-4dfc-4531-a04c-883d3cd2233a',
-          'aa089a74-4dfc-4531-a04c-883d3cd2233a','ba089a74-4dfc-4531-a04c-883d3cd2233a'
+          'aa089a74-4dfc-4531-a04c-883d3cd2233a','ba089a74-4dfc-4531-a04c-883d3cd2233a',
+          'ca089a74-4dfc-4531-a04c-883d3cd2233a','da089a74-4dfc-4531-a04c-883d3cd2233a',
+          'ea089a74-4dfc-4531-a04c-883d3cd2233a','fa089a74-4dfc-4531-a04c-883d3cd2233a'
         )) AS corners,
         (SELECT COUNT(*) FROM seeded_conversations) AS conversations,
         (SELECT COUNT(*) FROM messages WHERE client_key LIKE 'local-demo-%') AS messages,
@@ -114,7 +116,7 @@ async function main() {
       users: 13,
       books: 30,
       listings: 39,
-      corners: 8,
+      corners: 12,
       conversations: 78,
       messages: 156,
       drafts: 78,
