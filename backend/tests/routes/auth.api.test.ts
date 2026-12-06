@@ -167,6 +167,18 @@ describe('auth API', () => {
     await request(app).get('/api/auth/me').expect(401);
   });
 
+  test.each(['', 'sessionToken=invalid'])(
+    'clears a missing or invalid session cookie (%s)',
+    async (cookie) => {
+      const res = await request(app)
+        .post('/api/auth/logout')
+        .set('Cookie', cookie)
+        .expect(200);
+      expect(res.headers['set-cookie'][0]).toMatch(/sessionToken=;/);
+      expect(res.headers['set-cookie'][0]).toMatch(/Path=\//);
+    }
+  );
+
   test('rejects invalid credentials', async () => {
     const res = await request(app)
       .post('/api/auth/login')

@@ -48,7 +48,26 @@ test("covers visitor, private navigation, logout, and reload with real cookies",
   await page.getByRole("button", { name: /cerrar sesión/i }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: /cerrar sesión/i }).click();
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/login(?:\?returnTo=%2Fmessages)?$/);
+  await expect(
+    page.getByRole("button", { name: /iniciar sesión/i }).first(),
+  ).toBeVisible();
+  await expect
+    .poll(async () =>
+      (await context.cookies()).some(
+        (cookie) => cookie.name === "sessionToken",
+      ),
+    )
+    .toBe(false);
+
+  await page.goto("/");
+  await expect(
+    page.getByRole("button", { name: /cerrar sesión/i }),
+  ).toHaveCount(0);
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: /cerrar sesión/i }),
+  ).toHaveCount(0);
 
   await page.goto("/messages");
   await expect(page).toHaveURL(/\/login\?returnTo=%2Fmessages$/);

@@ -14,12 +14,15 @@ export const useLogout = () => {
 
   return useMutation({
     mutationFn: logout,
-    onSuccess: () => {
-      queryClient.removeQueries({ queryKey: [AuthQueryKeys.AUTH] })
+    onSuccess: async () => {
+      await queryClient.cancelQueries()
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== AuthQueryKeys.AUTH,
+      })
+      queryClient.setQueryData([AuthQueryKeys.AUTH], null)
       navigate(`/${HOME_URLS.LOGIN}`, { replace: true })
     },
     onError: (error: Error) => {
-      queryClient.removeQueries({ queryKey: [AuthQueryKeys.AUTH] })
       toast.error(translateApiError(t, error, 'auth.errors.unknown'))
     },
     retry: false,
