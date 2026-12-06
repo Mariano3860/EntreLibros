@@ -59,7 +59,9 @@ WHERE id IN (
   '8a089a74-4dfc-4531-a04c-883d3cd2233a',
   '9a089a74-4dfc-4531-a04c-883d3cd2233a',
   'aa089a74-4dfc-4531-a04c-883d3cd2233a',
-  'ba089a74-4dfc-4531-a04c-883d3cd2233a'
+  'ba089a74-4dfc-4531-a04c-883d3cd2233a',
+  'ca089a74-4dfc-4531-a04c-883d3cd2233a', 'da089a74-4dfc-4531-a04c-883d3cd2233a',
+  'ea089a74-4dfc-4531-a04c-883d3cd2233a', 'fa089a74-4dfc-4531-a04c-883d3cd2233a'
 );
 
 DELETE FROM users WHERE id IN (SELECT id FROM seed_user_ids);

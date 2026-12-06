@@ -92,7 +92,7 @@ async function main() {
           '9788413621658','9788413140326','9788466347994','9788423360793','9788423354273'
         )) AS books,
         (SELECT COUNT(*) FROM book_listings listing JOIN users seed_user ON seed_user.id = listing.user_id WHERE seed_user.email = ANY($1)) AS listings,
-        (SELECT COUNT(*) FROM community_corners WHERE id IN ('4a089a74-4dfc-4531-a04c-883d3cd2233a','5a089a74-4dfc-4531-a04c-883d3cd2233a','6a089a74-4dfc-4531-a04c-883d3cd2233a','7a089a74-4dfc-4531-a04c-883d3cd2233a','8a089a74-4dfc-4531-a04c-883d3cd2233a','9a089a74-4dfc-4531-a04c-883d3cd2233a','aa089a74-4dfc-4531-a04c-883d3cd2233a','ba089a74-4dfc-4531-a04c-883d3cd2233a')) AS corners,
+        (SELECT COUNT(*) FROM community_corners WHERE id IN ('4a089a74-4dfc-4531-a04c-883d3cd2233a','5a089a74-4dfc-4531-a04c-883d3cd2233a','6a089a74-4dfc-4531-a04c-883d3cd2233a','7a089a74-4dfc-4531-a04c-883d3cd2233a','8a089a74-4dfc-4531-a04c-883d3cd2233a','9a089a74-4dfc-4531-a04c-883d3cd2233a','aa089a74-4dfc-4531-a04c-883d3cd2233a','ba089a74-4dfc-4531-a04c-883d3cd2233a','ca089a74-4dfc-4531-a04c-883d3cd2233a','da089a74-4dfc-4531-a04c-883d3cd2233a','ea089a74-4dfc-4531-a04c-883d3cd2233a','fa089a74-4dfc-4531-a04c-883d3cd2233a')) AS corners,
         (SELECT COUNT(DISTINCT message.id) FROM messages message JOIN conversation_participants participant ON participant.conversation_id = message.conversation_id JOIN users seed_user ON seed_user.id = participant.user_id WHERE seed_user.email = ANY($1)) AS messages,
         (SELECT COUNT(*) FROM analytics_events WHERE idempotency_key LIKE 'local-demo-analytics-%') AS analytics
     `,

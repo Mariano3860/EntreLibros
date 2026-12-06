@@ -48,7 +48,7 @@ npm run seed:local:cleanup
 ```
 
 `seed:local` crea un recorrido reproducible con 13 perfiles humanos —incluido
-`test@entrelibros.com`—, 30 libros, 39 publicaciones, 8 Rincones, historias,
+`test@entrelibros.com`—, 30 libros, 39 publicaciones, 12 Rincones, historias,
 relaciones sociales mutuas, una conversación entre cada par de perfiles,
 mensajes, borradores, acuerdos, notificaciones y eventos de analítica. Es
 idempotente: una segunda ejecución actualiza las mismas cuentas locales y no duplica
