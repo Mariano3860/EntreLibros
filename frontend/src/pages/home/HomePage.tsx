@@ -73,7 +73,7 @@ export const HomePage = () => {
 
   if (isLoading) return null
   const books = mockMode
-    ? fixtures.books.slice(0, 5)
+    ? fixtures.books.filter((book) => !book.intentions?.includes('seeking'))
     : (booksQuery.data?.items ?? []).map((book) => toBookCardView(book))
   const recommendationPage = mockMode
     ? { hasNext: false, hasPrevious: false }

@@ -31,6 +31,9 @@ describe('HomePage', () => {
     expect(
       screen.getByRole('button', { name: 'Ver Ecos del Viento Norte' })
     ).toBeVisible()
+    expect(
+      screen.queryByRole('button', { name: 'Ver La biblioteca sin tiempo' })
+    ).not.toBeInTheDocument()
     expect(screen.queryByText(/Mi actividad/)).not.toBeInTheDocument()
     expect(screen.queryByText(/Mis libros/)).not.toBeInTheDocument()
     expect(

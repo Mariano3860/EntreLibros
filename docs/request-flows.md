@@ -7,6 +7,13 @@
 `AuthContext`. Revisa `backend/tests/routes/auth.api.test.ts` y pruebas de
 frontend para validar el flujo.
 
+## Recomendaciones de inicio
+
+`HomePage` consulta `/api/books/home`. `listHomeBookListings` selecciona ofertas
+públicas vigentes y excluye las publicaciones «Me interesa» antes de ordenar y
+paginar en grupos de hasta cinco. `books.api.test.ts` verifica el filtro y la
+paginación. En modo demostración, el inicio aplica el filtro a los datos locales.
+
 ## Publish Book
 
 `PublishBookModal` construye el payload -> `publishBook` -> rutas de libros ->

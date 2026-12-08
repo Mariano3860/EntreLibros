@@ -3,6 +3,9 @@
 Aplicación web para compartir y descubrir libros, explorar rincones y conectar
 lectores.
 
+El inicio recomienda ejemplares ofrecidos por otros lectores. Las publicaciones
+«Me interesa» se pueden consultar en el catálogo.
+
 ## Requisitos
 
 - Node.js `>=22.19.0 <23` y npm.
