@@ -583,6 +583,15 @@ describe('books API listing projections', () => {
         return insertListing({ userId: readerId, bookId });
       })
     );
+    const seekerId = await insertUser({ name: 'Seeker' });
+    const wantedListingId = await insertListing({
+      userId: seekerId,
+      bookId,
+      type: 'want',
+      condition: null,
+      sale: false,
+      trade: false,
+    });
 
     const firstPage = await request(app)
       .get('/api/books/home')
@@ -591,6 +600,9 @@ describe('books API listing projections', () => {
       .expect(200);
 
     expect(firstPage.body.items).toHaveLength(5);
+    expect(firstPage.body.items).not.toContainEqual(
+      expect.objectContaining({ id: String(wantedListingId) })
+    );
     expect(firstPage.body.page).toEqual({
       limit: 5,
       offset: 0,
@@ -611,6 +623,7 @@ describe('books API listing projections', () => {
     expect(secondPage.body.page).toMatchObject({
       limit: 5,
       offset: 5,
+      hasNext: false,
       hasPrevious: true,
     });
   });

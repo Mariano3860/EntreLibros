@@ -1531,6 +1531,7 @@ export async function listHomeBookListings(
   const safeOffset = Math.max(Math.trunc(options.offset ?? 0), 0);
   const listings = await fetchBookListings(
     `WHERE p.availability = 'public'
+       AND p.type = 'offer'
        AND p.is_draft = false
        AND p.status NOT IN ('completed', 'sold', 'exchanged', 'inactive')
        AND p.editorial_status = 'approved'
