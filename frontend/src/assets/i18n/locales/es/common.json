@@ -1140,6 +1140,11 @@
     }
   },
   "bookDetail": {
+    "delete": "Borrar publicación",
+    "confirmDelete": "¿Querés borrar esta publicación? Esta acción no se puede deshacer.",
+    "deleted": "Publicación borrada",
+    "deleteError": "No se pudo borrar la publicación",
+    "deleteReserved": "La publicación está reservada. Cancelá o completá el acuerdo antes de borrarla.",
     "title": "Detalle del libro",
     "loading": "Cargando...",
     "error": "No se pudo cargar el libro",

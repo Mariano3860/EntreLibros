@@ -23,6 +23,7 @@ import {
   type PersonalBookRelationsTab,
   type PublicationConsents,
   hasExactActiveBookListing,
+  deleteBookListing,
   updateBookListingEditorial,
   type PublicationEditorialStatus,
 } from '../repositories/bookListingRepository.js';
@@ -488,6 +489,36 @@ router.get(
     }
 
     return res.json(publication);
+  })
+);
+
+router.delete(
+  '/:id',
+  authenticate,
+  asyncHandler(async (req: AuthenticatedRequest, res) => {
+    if (!req.user)
+      return res
+        .status(401)
+        .json({ error: 'Unauthorized', message: 'auth.errors.unauthorized' });
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id <= 0)
+      return res
+        .status(404)
+        .json({ error: 'NotFound', message: 'books.errors.not_found' });
+    const result = await deleteBookListing(id, req.user.id);
+    if (result === 'not_found')
+      return res
+        .status(404)
+        .json({ error: 'NotFound', message: 'books.errors.not_found' });
+    if (result === 'forbidden')
+      return res
+        .status(403)
+        .json({ error: 'Forbidden', message: 'books.errors.not_owner' });
+    if (result === 'reserved')
+      return res
+        .status(409)
+        .json({ error: 'Conflict', message: 'books.errors.delete_reserved' });
+    return res.status(204).send();
   })
 );
 

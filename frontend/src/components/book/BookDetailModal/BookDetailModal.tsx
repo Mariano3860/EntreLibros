@@ -4,10 +4,13 @@ import { ReportModal } from '@components/reports/ReportModal'
 import { useBookDetails } from '@hooks/api/useBookDetails'
 import { useUpdateBook } from '@hooks/api/useUpdateBook'
 import { useFocusTrap } from '@hooks/useFocusTrap'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { isAxiosError } from 'axios'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
 
+import { deleteBook } from '@src/api/books/publication.service'
 import type {
   PublicationStatus,
   PublicationUpdate,
@@ -41,6 +44,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
   contactError,
 }) => {
   const { t } = useTranslation()
+  const queryClient = useQueryClient()
   const { user } = useAuth()
   const { runIfAuthenticated } = useAuthRequired()
   const modalRef = useRef<HTMLDivElement>(null)
@@ -61,6 +65,23 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
     isFetching,
   } = useBookDetails(bookId)
   const updateMutation = useUpdateBook(bookId || '')
+  const deleteMutation = useMutation({
+    mutationFn: () => deleteBook(bookId || ''),
+    onSuccess: () => {
+      onClose()
+      toast.success(t('bookDetail.deleted'))
+      void queryClient.invalidateQueries()
+    },
+    onError: (error) => {
+      toast.error(
+        t(
+          isAxiosError(error) && error.response?.status === 409
+            ? 'bookDetail.deleteReserved'
+            : 'bookDetail.deleteError'
+        )
+      )
+    },
+  })
 
   const currentUserId = user?.id
   const normalizedCurrentUserId =
@@ -1065,6 +1086,17 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
         <div className={styles.actions}>
           <button onClick={handleEdit} className={styles.editButton}>
             {t('bookDetail.edit')}
+          </button>
+          <button
+            type="button"
+            className={styles.cancelButton}
+            disabled={deleteMutation.isPending}
+            onClick={() => {
+              if (window.confirm(t('bookDetail.confirmDelete')))
+                deleteMutation.mutate()
+            }}
+          >
+            {t('bookDetail.delete')}
           </button>
         </div>
       )

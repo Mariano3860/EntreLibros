@@ -175,6 +175,55 @@ const buildAuthCookie = (userId: number) => {
 };
 
 describe('books API legacy endpoints', () => {
+  test('deletes only the owner listing and prevents renewal', async () => {
+    const owner = await insertUser({ name: 'Owner' });
+    const other = await insertUser({ name: 'Other' });
+    const bookId = await insertBook();
+    const listing = await insertListing({ userId: owner, bookId });
+    await request(app).delete(`/api/books/${listing}`).expect(401);
+    await request(app)
+      .delete(`/api/books/${listing}`)
+      .set('Cookie', buildAuthCookie(other))
+      .expect(403);
+    await request(app)
+      .delete(`/api/books/${listing}`)
+      .set('Cookie', buildAuthCookie(owner))
+      .expect(204);
+    await request(app)
+      .get(`/api/books/${listing}`)
+      .set('Cookie', buildAuthCookie(owner))
+      .expect(404);
+    await request(app)
+      .post(`/api/books/${listing}/renew`)
+      .set('Cookie', buildAuthCookie(owner))
+      .expect(404);
+    const rows = await client.query(
+      'SELECT is_draft, availability, deleted_at FROM book_listings WHERE id = $1',
+      [listing]
+    );
+    expect(rows.rows[0]).toMatchObject({
+      is_draft: true,
+      availability: 'private',
+    });
+    expect(rows.rows[0].deleted_at).not.toBeNull();
+  });
+
+  test('keeps reserved listings until their agreement is resolved', async () => {
+    const owner = await insertUser({ name: 'Owner' });
+    const listing = await insertListing({
+      userId: owner,
+      bookId: await insertBook(),
+      status: 'reserved',
+    });
+    await request(app)
+      .delete(`/api/books/${listing}`)
+      .set('Cookie', buildAuthCookie(owner))
+      .expect(409);
+    await request(app)
+      .get(`/api/books/${listing}`)
+      .set('Cookie', buildAuthCookie(owner))
+      .expect(200);
+  });
   test('requires q for search', async () => {
     const res = await request(app).get('/api/books/search').expect(400);
     expect(res.body).toEqual({

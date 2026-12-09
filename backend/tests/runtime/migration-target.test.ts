@@ -87,6 +87,7 @@ describe('migration baseline target guard', () => {
       '003_indexes.sql',
       '004_foreign_keys.sql',
       '005_allow_successive_conversation_agreements.sql',
+      '006_deleted_listings.sql',
     ]);
   });
 

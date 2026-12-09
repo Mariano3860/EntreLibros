@@ -23,6 +23,11 @@ en el log del backend y las respuestas HTTP/Socket.IO conservan claves publicas.
 
 ## Migraciones
 
+Las publicaciones propias se borran con `DELETE /api/books/:id`. La
+migración `006_deleted_listings.sql` conserva el registro para los acuerdos
+históricos. Las publicaciones reservadas devuelven un conflicto hasta que se
+resuelva el acuerdo.
+
 `backend/migrations/001_schema_objects.sql` a
 `004_foreign_keys.sql` forman el baseline final, solo de esquema. Se recorren
 en este orden: objetos, defaults y constraints locales, índices y claves

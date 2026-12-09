@@ -4,6 +4,7 @@ import { RELATIVE_API_ROUTES } from '@src/api/routes'
 
 import { apiRouteMatcher } from '../utils'
 import { generateBooks } from './fakers/books.faker'
+import { deletedListings } from './deletedListings'
 
 const interestedIds = new Set<string>()
 
@@ -31,11 +32,13 @@ const handleBooksList = async ({
   const seed = seedParam ? Number(seedParam) : undefined
   const language = cookies.language || 'es'
   await new Promise((r) => setTimeout(r, 200))
-  const publicBooks = generateBooks(seed, language).map((book) => ({
-    ...book,
-    type: book.isSeeking ? ('want' as const) : ('offer' as const),
-    isInterested: interestedIds.has(String(book.id)),
-  }))
+  const publicBooks = generateBooks(seed, language)
+    .filter((book) => !deletedListings.has(String(book.id)))
+    .map((book) => ({
+      ...book,
+      type: book.isSeeking ? ('want' as const) : ('offer' as const),
+      isInterested: interestedIds.has(String(book.id)),
+    }))
   let books = publicBooks
   const query = url.searchParams.get('q')?.trim().toLowerCase()
   const condition = url.searchParams.get('condition')
@@ -94,7 +97,9 @@ export const homeBooksHandler = http.get(
   ({ request }) => {
     const offset = Number(new URL(request.url).searchParams.get('offset') ?? 0)
     const limit = 5
-    const books = generateBooks()
+    const books = generateBooks().filter(
+      (book) => !deletedListings.has(String(book.id))
+    )
     const items = books.slice(offset, offset + limit)
 
     return HttpResponse.json({
