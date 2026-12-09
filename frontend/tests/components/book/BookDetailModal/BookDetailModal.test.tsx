@@ -36,6 +36,51 @@ const renderModal = (overrideProps?: Partial<BookDetailModalProps>) => {
 }
 
 describe('BookDetailModal', () => {
+  test('asks for confirmation before deleting and closes on success', async () => {
+    const remove = vi.fn()
+    server.use(
+      http.delete(
+        apiRouteMatcher(`${RELATIVE_API_ROUTES.BOOKS.LIST}/:id`),
+        () => {
+          remove()
+          return new HttpResponse(null, { status: 204 })
+        }
+      )
+    )
+    const confirm = vi
+      .spyOn(window, 'confirm')
+      .mockReturnValueOnce(false)
+      .mockReturnValueOnce(true)
+    const { onClose } = renderModal()
+    const button = await screen.findByRole('button', {
+      name: 'bookDetail.delete',
+    })
+    fireEvent.click(button)
+    expect(remove).not.toHaveBeenCalled()
+    fireEvent.click(button)
+    await waitFor(() => expect(onClose).toHaveBeenCalled())
+    expect(remove).toHaveBeenCalledTimes(1)
+    confirm.mockRestore()
+  })
+
+  test('reports reserved publications without closing', async () => {
+    server.use(
+      http.delete(
+        apiRouteMatcher(`${RELATIVE_API_ROUTES.BOOKS.LIST}/:id`),
+        () => HttpResponse.json({}, { status: 409 })
+      )
+    )
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const { onClose } = renderModal()
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'bookDetail.delete' })
+    )
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith('bookDetail.deleteReserved')
+    )
+    expect(onClose).not.toHaveBeenCalled()
+    confirm.mockRestore()
+  })
   beforeEach(() => {
     setLoggedInState(true)
     toastSuccess.mockReset()

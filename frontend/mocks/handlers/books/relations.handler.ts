@@ -8,6 +8,7 @@ import { RELATIVE_API_ROUTES } from '@src/api/routes'
 
 import { apiRouteMatcher } from '../utils'
 import { generateBookRelations } from './fakers/relations.faker'
+import { deletedListings } from './deletedListings'
 
 const asBoolean = (value: string | null) =>
   value === 'true' || value === '1'
@@ -34,6 +35,7 @@ export const bookRelationsHandler = http.get(
     await new Promise((resolve) => setTimeout(resolve, 200))
 
     const commonBooks = generateBookRelations().filter((book) => {
+      if (deletedListings.has(String(book.id))) return false
       const query = url.searchParams.get('q')?.trim().toLowerCase()
       const type = url.searchParams.get('type')
       const condition = url.searchParams.get('condition')

@@ -21,6 +21,14 @@ paginación. En modo demostración, el inicio aplica el filtro a los datos local
 React Query invalida los listados. Revisa `books.api.test.ts`, pruebas del modal
 y `e2e/tests/publishing.spec.ts`.
 
+## Borrar una publicación
+
+Desde la ficha propia, el botón de borrado solicita confirmación y llama a
+`DELETE /api/books/:id`. El servidor comprueba la propiedad y oculta la
+publicación, conservando las referencias históricas de acuerdos. Una publicación
+reservada solo se puede borrar después de resolver el acuerdo. La migración
+`006_deleted_listings.sql` añade la marca de borrado.
+
 ## Search and Map
 
 `MapPage` y `useMapData` consultan `/api/map`; `services/map.ts` aplica filtros

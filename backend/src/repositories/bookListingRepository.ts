@@ -428,7 +428,7 @@ async function fetchBookListingImagesWithClient(
 async function fetchBookListingByIdWithClient(
   client: DbClient,
   id: number,
-  whereClause = 'WHERE p.id = $1',
+  whereClause = 'WHERE p.id = $1 AND p.deleted_at IS NULL',
   params: unknown[] = [id]
 ): Promise<BookListing | null> {
   const pubs = await fetchBookListingsWithClient(client, whereClause, params);
@@ -446,8 +446,8 @@ export async function getBookListingById(
   return withTransaction(async (client) => {
     const visibility =
       viewerId === undefined
-        ? 'WHERE p.id = $1'
-        : `WHERE p.id = $1
+        ? 'WHERE p.id = $1 AND p.deleted_at IS NULL'
+        : `WHERE p.id = $1 AND p.deleted_at IS NULL
        AND (
          p.user_id = $2
          OR (
@@ -469,6 +469,32 @@ export async function getBookListingById(
       visibility,
       viewerId === undefined ? [id] : [id, viewerId]
     );
+  });
+}
+
+export async function deleteBookListing(
+  id: number,
+  userId: number
+): Promise<'deleted' | 'not_found' | 'forbidden' | 'reserved'> {
+  return withTransaction(async (client) => {
+    const result = await client.query<{
+      user_id: number;
+      status: string;
+      exchange_agreement_id: string | null;
+    }>(
+      'SELECT user_id, status, exchange_agreement_id FROM book_listings WHERE id = $1 AND deleted_at IS NULL FOR UPDATE',
+      [id]
+    );
+    const listing = result.rows[0];
+    if (!listing) return 'not_found';
+    if (listing.user_id !== userId) return 'forbidden';
+    if (listing.status === 'reserved' || listing.exchange_agreement_id !== null)
+      return 'reserved';
+    await client.query(
+      "UPDATE book_listings SET deleted_at = NOW(), is_draft = true, status = 'draft', availability = 'private', updated_at = NOW() WHERE id = $1",
+      [id]
+    );
+    return 'deleted';
   });
 }
 
@@ -612,6 +638,10 @@ export async function updateBookListing(
   updates: PersistedBookListingUpdate
 ): Promise<BookListing | null> {
   return withTransaction(async (client) => {
+    await client.query(
+      'SELECT id FROM book_listings WHERE id = $1 FOR UPDATE',
+      [id]
+    );
     const existing = await fetchBookListingByIdWithClient(client, id);
     if (!existing) {
       return null;
@@ -1047,7 +1077,9 @@ async function hasBlockingRelationshipWithClient(
 export async function listUserBookListings(
   userId: number
 ): Promise<BookListing[]> {
-  return fetchBookListings('WHERE p.user_id = $1', [userId]);
+  return fetchBookListings('WHERE p.user_id = $1 AND p.deleted_at IS NULL', [
+    userId,
+  ]);
 }
 
 export async function hasExactActiveBookListing(input: {
@@ -1101,7 +1133,7 @@ export async function renewBookListing(
        SET status = 'available', is_draft = false,
            editorial_status = 'approved', editorial_reason = NULL,
            expires_at = NOW() + INTERVAL '30 days', updated_at = NOW()
-       WHERE id = $1 AND user_id = $2
+       WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL
        RETURNING id`,
       [id, userId]
     );

@@ -8,16 +8,40 @@ import {
 
 import { apiRouteMatcher } from '../utils'
 import { generatePublication } from './fakers/publication.faker'
+import { deletedListings } from './deletedListings'
 
 // In-memory store for updates
 const publicationsStore = new Map<string, Publication>()
 
 export const publicationHandlers = [
+  http.delete(
+    apiRouteMatcher(`${RELATIVE_API_ROUTES.BOOKS.LIST}/:id`),
+    ({ params }) => {
+      const id = String(params.id)
+      if (id === '999')
+        return HttpResponse.json(
+          { message: 'books.errors.not_owner' },
+          { status: 403 }
+        )
+      if (deletedListings.has(id))
+        return HttpResponse.json(
+          { message: 'books.errors.not_found' },
+          { status: 404 }
+        )
+      deletedListings.add(id)
+      return new HttpResponse(null, { status: 204 })
+    }
+  ),
   // GET /api/books/:id
   http.get(
     apiRouteMatcher(`${RELATIVE_API_ROUTES.BOOKS.LIST}/:id`),
     async ({ params }) => {
       const { id } = params as { id: string }
+      if (deletedListings.has(id))
+        return HttpResponse.json(
+          { message: 'books.errors.not_found' },
+          { status: 404 }
+        )
 
       await new Promise((r) => setTimeout(r, 300))
 

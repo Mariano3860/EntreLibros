@@ -4,7 +4,9 @@ Aplicación web para compartir y descubrir libros, explorar rincones y conectar
 lectores.
 
 El inicio recomienda ejemplares ofrecidos por otros lectores. Las publicaciones
-«Me interesa» se pueden consultar en el catálogo.
+«Me interesa» se pueden consultar en el catálogo. Las publicaciones propias
+pueden borrarse desde su ficha en Mis libros. Para borrar una publicación
+reservada, primero hay que resolver el acuerdo asociado.
 
 ## Requisitos
 

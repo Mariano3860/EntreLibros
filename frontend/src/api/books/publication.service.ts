@@ -3,6 +3,10 @@ import { RELATIVE_API_ROUTES } from '@src/api/routes'
 
 import { Publication, PublicationUpdate } from './publication.types'
 
+export const deleteBook = async (id: string): Promise<void> => {
+  await apiClient.delete(`${RELATIVE_API_ROUTES.BOOKS.LIST}/${id}`)
+}
+
 /**
  * Get a publication by ID
  */
