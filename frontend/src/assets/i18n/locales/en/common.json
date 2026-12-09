@@ -1140,6 +1140,11 @@
     }
   },
   "bookDetail": {
+    "delete": "Delete listing",
+    "confirmDelete": "Delete this listing? This action cannot be undone.",
+    "deleted": "Listing deleted",
+    "deleteError": "Could not delete the listing",
+    "deleteReserved": "This listing is reserved. Cancel or complete the agreement before deleting it.",
     "title": "Book Details",
     "loading": "Loading...",
     "error": "Failed to load book",

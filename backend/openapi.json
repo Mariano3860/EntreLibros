@@ -2628,6 +2628,26 @@
       }
     },
     "/api/books/{id}": {
+      "delete": {
+        "summary": "Delete an owned publication",
+        "tags": ["Books"],
+        "security": [{ "cookieAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Publication deleted" },
+          "401": { "description": "Authentication required" },
+          "403": { "description": "Publication belongs to another user" },
+          "404": { "description": "Publication not found" },
+          "409": { "description": "Publication is reserved" }
+        }
+      },
       "get": {
         "summary": "Get publication details",
         "tags": ["Books"],

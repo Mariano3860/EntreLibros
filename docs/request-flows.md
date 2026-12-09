@@ -29,6 +29,14 @@ más relevante. Si el proveedor falla o supera el límite de 8 segundos, la API
 devuelve un 502 y el formulario permite reintentar o completar los datos
 manualmente. Consulta [la configuración del backend](../backend/README.md).
 
+## Borrar una publicación
+
+Desde la ficha propia, el botón de borrado solicita confirmación y llama a
+`DELETE /api/books/:id`. El servidor comprueba la propiedad y oculta la
+publicación, conservando las referencias históricas de acuerdos. Una publicación
+reservada solo se puede borrar después de resolver el acuerdo. La migración
+`006_deleted_listings.sql` añade la marca de borrado.
+
 ## Search and Map
 
 `MapPage` y `useMapData` consultan `/api/map`; `services/map.ts` aplica filtros
