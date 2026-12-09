@@ -20,14 +20,25 @@ describe('openLibrary service (fully mocked)', () => {
         docs: [
           {
             key: '/works/OL123W',
-            edition_key: ['OL9999M'],
             title: 'Test Title',
             author_name: ['Author One', 'Author Two'],
-            isbn: ['1234567890'],
-            publisher: ['Publisher Inc.'],
             first_publish_year: 1999,
             cover_i: 321,
-            language: ['eng'],
+            editions: {
+              docs: [
+                {
+                  key: '/books/OL9999M',
+                  isbn: ['1234567890'],
+                  publisher: ['Publisher Inc.'],
+                  language: ['eng'],
+                },
+              ],
+            },
+          },
+          {
+            key: '/works/OL456W',
+            title: 'Work Without Edition Data',
+            editions: { docs: [] },
           },
         ],
       })
@@ -45,6 +56,11 @@ describe('openLibrary service (fully mocked)', () => {
         isbn: '1234567890',
         coverUrl: 'https://covers.openlibrary.org/b/id/321-M.jpg',
       },
+      {
+        id: '/works/OL456W',
+        title: 'Work Without Edition Data',
+        author: '',
+      },
     ]);
 
     // Verify request URL and headers without hitting the network
@@ -57,7 +73,7 @@ describe('openLibrary service (fully mocked)', () => {
     expect(url.searchParams.get('q')).toBe('test query');
     expect(url.searchParams.get('limit')).toBe('10');
     expect(url.searchParams.get('fields')).toBe(
-      'key,title,author_name,first_publish_year,language,cover_i,edition_key,isbn,publisher'
+      'key,title,author_name,first_publish_year,cover_i,editions,editions.key,editions.language,editions.isbn,editions.publisher'
     );
     expect((init.headers as Record<string, string>)['User-Agent']).toBe(
       'CornersApp/1.0 (+https://github.com/Mariano3860)'
@@ -173,6 +189,38 @@ describe('openLibrary service (fully mocked)', () => {
       } else {
         process.env.OPEN_LIBRARY_TIMEOUT_MS = previousTimeout;
       }
+    }
+  });
+
+  test('keeps the timeout active until the provider response body is read', async () => {
+    vi.stubEnv('OPEN_LIBRARY_TIMEOUT_MS', '5');
+    const mockFetch: typeof fetch = async (_url, init) =>
+      new Response(
+        new ReadableStream({
+          start(controller) {
+            const signal = init?.signal;
+            signal?.addEventListener('abort', () =>
+              controller.error(signal.reason)
+            );
+            // Respond eventually so this regression test also finishes without an abort.
+            setTimeout(() => {
+              if (!signal?.aborted) {
+                controller.enqueue(new TextEncoder().encode('{"docs":[]}'));
+                controller.close();
+              }
+            }, 30);
+          },
+        })
+      );
+
+    try {
+      await expect(
+        searchBooksApiResults('slow body', mockFetch)
+      ).rejects.toMatchObject({
+        name: 'TimeoutError',
+      });
+    } finally {
+      vi.unstubAllEnvs();
     }
   });
 });
