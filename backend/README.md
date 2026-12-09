@@ -16,10 +16,12 @@ npm run dev:backend
 El servidor escucha normalmente en `http://localhost:4000`. La configuracion se
 carga con `dotenv`; no guardes `.env` ni credenciales en el repositorio.
 
-Las consultas a proveedores externos tienen un timeout configurable de 5 segundos
-por defecto (maximo 60 segundos): `OPEN_LIBRARY_TIMEOUT_MS` para Open Library y
-`GEOCODING_TIMEOUT_MS` para Nominatim. Los fallos inesperados se registran solo
-en el log del backend y las respuestas HTTP/Socket.IO conservan claves publicas.
+La búsqueda bibliográfica tiene un límite de 8 segundos hasta terminar de leer
+la respuesta de Open Library. La verificación bibliográfica y Nominatim tienen
+un límite de 5 segundos por consulta. Ambos límites se pueden ajustar hasta
+60 segundos con `OPEN_LIBRARY_TIMEOUT_MS` y `GEOCODING_TIMEOUT_MS`,
+respectivamente. Los fallos inesperados se registran en el backend y las
+respuestas HTTP y Socket.IO conservan claves públicas.
 
 ## Migraciones
 

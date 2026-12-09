@@ -6,6 +6,7 @@ export const useBookSearch = (query: string) => {
     queryKey: ['bookSearch', query],
     queryFn: () => searchBooks(query),
     enabled: query.trim().length >= 3,
+    retry: false,
     staleTime: 60_000,
   })
 }

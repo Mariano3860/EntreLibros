@@ -21,6 +21,14 @@ paginación. En modo demostración, el inicio aplica el filtro a los datos local
 React Query invalida los listados. Revisa `books.api.test.ts`, pruebas del modal
 y `e2e/tests/publishing.spec.ts`.
 
+## Búsqueda bibliográfica
+
+Los formularios de publicación y «Me interesa» consultan `/api/books/search`.
+El backend solicita a Open Library hasta diez obras con los datos de su edición
+más relevante. Si el proveedor falla o supera el límite de 8 segundos, la API
+devuelve un 502 y el formulario permite reintentar o completar los datos
+manualmente. Consulta [la configuración del backend](../backend/README.md).
+
 ## Borrar una publicación
 
 Desde la ficha propia, el botón de borrado solicita confirmación y llama a

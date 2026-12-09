@@ -71,7 +71,12 @@ export const WantBookModal: React.FC<WantBookModalProps> = ({
     formFromBook(initialBook)
   )
   const [searchQuery, setSearchQuery] = useState('')
-  const { data: results, isFetching, isError } = useBookSearch(searchQuery)
+  const {
+    data: results,
+    isFetching,
+    isError,
+    refetch,
+  } = useBookSearch(searchQuery)
   const mutation = useMutation({ mutationFn: createWantBook })
 
   useEffect(() => {
@@ -190,14 +195,21 @@ export const WantBookModal: React.FC<WantBookModalProps> = ({
             onChange={(event) => setSearchQuery(event.target.value)}
           />
           {isFetching ? (
-            <span className={styles.status}>
+            <span className={styles.status} role="status">
               {t('booksPage.want.searching')}
             </span>
           ) : null}
-          {isError ? (
-            <span className={styles.error}>
-              {t('booksPage.want.searchError')}
-            </span>
+          {isError && !isFetching ? (
+            <div className={styles.error} role="alert">
+              {t('booksPage.want.searchError')}{' '}
+              <button
+                type="button"
+                className={styles.secondaryAction}
+                onClick={() => void refetch()}
+              >
+                {t('publishBook.search.retry')}
+              </button>
+            </div>
           ) : null}
           {results && searchQuery.trim().length >= 3 && results.length > 0 ? (
             <div className={styles.results} role="listbox">

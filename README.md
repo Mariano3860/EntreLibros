@@ -37,6 +37,10 @@ La aplicación queda disponible en:
 - Web: <http://localhost:3000>
 - API: <http://localhost:4000>
 
+Los formularios de publicación y «Me interesa» buscan metadatos en Open
+Library. Si el servicio falla, puedes reintentar la búsqueda o introducir los
+datos manualmente. Consulta [el flujo de búsqueda](docs/request-flows.md#búsqueda-bibliográfica).
+
 Para detener la aplicación, pulsa `Ctrl+C`. Para detener la base de datos:
 
 ```bash

@@ -15,16 +15,20 @@ export interface ApiBookSearchResult {
   coverUrl?: string;
 }
 
+interface OpenLibraryEdition {
+  key?: string;
+  language?: string[];
+  isbn?: string[];
+  publisher?: string[];
+}
+
 interface OpenLibraryDoc {
   key: string;
   title: string;
   author_name?: string[];
   first_publish_year?: number;
-  language?: string[];
   cover_i?: number;
-  edition_key?: string[];
-  isbn?: string[];
-  publisher?: string[];
+  editions?: { docs?: OpenLibraryEdition[] };
 }
 
 interface OpenLibrarySearchResponse {
@@ -40,13 +44,22 @@ const DEFAULT_FETCH_INIT: RequestInit = {
   },
 };
 
-async function getJson<T>(url: string, fetchFn: typeof fetch): Promise<T> {
-  const res = await fetchWithTimeout(
-    fetchFn,
-    url,
-    DEFAULT_FETCH_INIT,
-    configuredExternalRequestTimeout('OPEN_LIBRARY_TIMEOUT_MS')
+const OPEN_LIBRARY_TIMEOUT_ENV = 'OPEN_LIBRARY_TIMEOUT_MS';
+const DEFAULT_BOOK_SEARCH_TIMEOUT_MS = 8_000;
+
+async function getJson<T>(
+  url: string,
+  fetchFn: typeof fetch,
+  defaultTimeoutMs?: number
+): Promise<T> {
+  const timeoutMs = configuredExternalRequestTimeout(
+    OPEN_LIBRARY_TIMEOUT_ENV,
+    defaultTimeoutMs
   );
+  const res = await fetchFn(url, {
+    ...DEFAULT_FETCH_INIT,
+    signal: AbortSignal.timeout(timeoutMs),
+  });
   if (!res.ok) {
     throw new Error(
       `OpenLibrary request failed ${res.status} ${res.statusText}`
@@ -72,23 +85,28 @@ export async function searchBooksApiResults(
     q,
     limit: '10',
     fields:
-      'key,title,author_name,first_publish_year,language,cover_i,edition_key,isbn,publisher',
+      'key,title,author_name,first_publish_year,cover_i,editions,editions.key,editions.language,editions.isbn,editions.publisher',
   });
 
   const url = `https://openlibrary.org/search.json?${params.toString()}`;
-  const data = await getJson<OpenLibrarySearchResponse>(url, fetchFn);
+  const data = await getJson<OpenLibrarySearchResponse>(
+    url,
+    fetchFn,
+    DEFAULT_BOOK_SEARCH_TIMEOUT_MS
+  );
   const docs = data.docs ?? [];
 
   return docs.map((d, idx): ApiBookSearchResult => {
-    const id = (d.edition_key && d.edition_key[0]) || d.key || `local-${idx}`;
+    const edition = d.editions?.docs?.[0];
+    const id = edition?.key?.split('/').at(-1) || d.key || `local-${idx}`;
     return {
       id,
       title: d.title ?? '',
       author: d.author_name?.[0] ?? '',
-      publisher: d.publisher?.[0] || undefined,
+      publisher: edition?.publisher?.[0] || undefined,
       year: d.first_publish_year ?? undefined,
-      language: d.language?.[0] || undefined,
-      isbn: d.isbn?.[0] || undefined,
+      language: edition?.language?.[0] || undefined,
+      isbn: edition?.isbn?.[0] || undefined,
       coverUrl: coverUrlFromId(d.cover_i),
     };
   });
@@ -111,7 +129,7 @@ export async function checkBookExists(
         fetchFn,
         byIsbnUrl,
         DEFAULT_FETCH_INIT,
-        configuredExternalRequestTimeout('OPEN_LIBRARY_TIMEOUT_MS')
+        configuredExternalRequestTimeout(OPEN_LIBRARY_TIMEOUT_ENV)
       );
       if (res.ok) return true;
       if (res.status !== 404) {

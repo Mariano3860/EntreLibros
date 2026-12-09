@@ -1,11 +1,12 @@
 export const DEFAULT_EXTERNAL_REQUEST_TIMEOUT_MS = 5_000;
 
 export function configuredExternalRequestTimeout(
-  environmentVariable: string
+  environmentVariable: string,
+  defaultTimeoutMs = DEFAULT_EXTERNAL_REQUEST_TIMEOUT_MS
 ): number {
   const configured = Number(process.env[environmentVariable]);
   if (!Number.isFinite(configured) || configured <= 0) {
-    return DEFAULT_EXTERNAL_REQUEST_TIMEOUT_MS;
+    return defaultTimeoutMs;
   }
   return Math.min(Math.floor(configured), 60_000);
 }
