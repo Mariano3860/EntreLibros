@@ -37,16 +37,8 @@ const { cropProfilePhotoToSquare } = vi.hoisted(() => ({
 fetchProfile.mockResolvedValue(profile)
 const mockUpdatedProfile = (input: UpdateProfileRequest) => ({
   ...profile,
-  alias: input.alias,
-  profileDescription: input.description,
-  profilePhoto: input.profilePhoto,
-  profileVisibility: input.profileVisibility,
-  locationVisibility: input.locationVisibility,
-  interests: input.interests,
-  country: input.country,
-  city: input.city,
-  neighborhood: input.neighborhood,
-  street: input.street,
+  ...input,
+  profileDescription: input.description ?? profile.profileDescription,
 })
 
 updateProfile.mockImplementation(async (input) => mockUpdatedProfile(input))
@@ -121,6 +113,27 @@ describe('ProfilePage in real API mode', () => {
     ).toBeVisible()
   })
 
+  test('saves location precision without resending legacy profile values', async () => {
+    fetchProfile.mockResolvedValue({
+      ...profile,
+      interests: ['fiction', 'classics', 'contemporary'],
+      neighborhood: 'Villa Urquiza',
+    })
+    renderWithProviders(<ProfilePage />)
+    await screen.findByRole('heading', { name: 'Mariano' })
+    fireEvent.click(screen.getByRole('button', { name: /Editar perfil/ }))
+    fireEvent.change(screen.getByLabelText('profile.locationVisibility'), {
+      target: { value: 'country' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+
+    await waitFor(() =>
+      expect(updateProfile).toHaveBeenCalledWith({
+        locationVisibility: 'country',
+      })
+    )
+  })
+
   test('persists photo, interests, structured location and privacy levels', async () => {
     const restoreFileReader = installFileReader(
       'data:image/png;base64,ZmFrZQ=='
@@ -162,8 +175,6 @@ describe('ProfilePage in real API mode', () => {
         expect.objectContaining({
           profilePhoto: 'data:image/png;base64,cropped',
           interests: ['fiction', 'fantasy'],
-          country: 'Argentina',
-          city: 'Buenos Aires',
           neighborhood: 'Chacarita',
           street: 'Av. Corrientes 1234',
           locationVisibility: 'neighborhood',

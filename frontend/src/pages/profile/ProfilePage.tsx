@@ -8,6 +8,7 @@ import type {
   ProfileCountry,
   ProfileInterest,
   ProfileVisibility,
+  UpdateProfileRequest,
   UserProfile,
 } from '@api/user/profile.types'
 import { BaseLayout } from '@components/layout/BaseLayout/BaseLayout'
@@ -191,19 +192,26 @@ export const ProfilePage = () => {
 
     if (!mockMode && profile) {
       try {
-        const updated = await updateProfile({
-          alias: name.trim(),
-          description: bio.trim() || null,
-          profilePhoto: photoToSave,
-          profileVisibility,
-          locationVisibility,
-          language: profile.language,
-          interests,
-          country,
-          city: city || null,
-          neighborhood,
-          street: street.trim() || null,
-        })
+        const updates: UpdateProfileRequest = {}
+        if (name.trim() !== profile.alias) updates.alias = name.trim()
+        if ((bio.trim() || null) !== profile.profileDescription)
+          updates.description = bio.trim() || null
+        if (photoToSave !== profile.profilePhoto)
+          updates.profilePhoto = photoToSave
+        if (profileVisibility !== profile.profileVisibility)
+          updates.profileVisibility = profileVisibility
+        if (locationVisibility !== profile.locationVisibility)
+          updates.locationVisibility = locationVisibility
+        if (JSON.stringify(interests) !== JSON.stringify(profile.interests))
+          updates.interests = interests
+        if (country !== (profile.country ?? 'Argentina'))
+          updates.country = country
+        if ((city || null) !== profile.city) updates.city = city || null
+        if (neighborhood !== profile.neighborhood || updates.city !== undefined)
+          updates.neighborhood = neighborhood
+        if ((street.trim() || null) !== profile.street)
+          updates.street = street.trim() || null
+        const updated = await updateProfile(updates)
         queryClient.setQueryData<UserProfile>(
           profileQueryKeys.current(user?.id),
           updated
