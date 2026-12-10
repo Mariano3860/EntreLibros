@@ -51,7 +51,7 @@ export type PublicProfile = {
   }>
 }
 
-export type UpdateProfileRequest = {
+export type UpdateProfileRequest = Partial<{
   alias: string
   description: string | null
   profilePhoto: string | null
@@ -63,4 +63,4 @@ export type UpdateProfileRequest = {
   city: string | null
   neighborhood: string | null
   street: string | null
-}
+}>
