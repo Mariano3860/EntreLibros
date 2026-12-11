@@ -6,6 +6,7 @@ import { useAuthRequired } from '@src/contexts/auth/AuthRequiredContext'
 import { useBookDetails } from '@src/hooks/api/useBookDetails'
 import { useBookContact } from '@src/hooks/useBookContact'
 
+// Muestra el detalle público de la publicación identificada en la ruta.
 export const PublicBookDetailPage = () => {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()

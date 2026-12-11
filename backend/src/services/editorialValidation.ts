@@ -8,6 +8,7 @@ export type EditorialValidationError =
   | 'community.corners.errors.content_not_allowed'
   | 'community.corners.errors.suspicious_link';
 
+// Revisa texto editorial y devuelve la clave de error cuando no es válido.
 export function validateEditorialText(
   values: string[],
   scope: 'books' | 'community'

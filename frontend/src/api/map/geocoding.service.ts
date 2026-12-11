@@ -21,6 +21,7 @@ const isGeocodingSuggestion = (
   )
 }
 
+// Busca sugerencias de direcciones para ayudar a localizar un rincón.
 export const searchAddressSuggestions = async (
   query: string
 ): Promise<GeocodingSuggestion[]> => {

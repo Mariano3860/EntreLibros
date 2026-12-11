@@ -33,6 +33,7 @@ type AgreementNotification = {
   reminder: boolean
 }
 
+// Muestra las notificaciones de la sesión y permite consultar su estado de lectura.
 export const NotificationBell = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()

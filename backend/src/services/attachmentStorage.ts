@@ -18,9 +18,11 @@ export interface AttachmentStorage {
   remove(key: string): Promise<void>;
 }
 
+// Implementación en memoria del almacenamiento de adjuntos, sin persistencia en disco.
 export class MemoryAttachmentStorage implements AttachmentStorage {
   private readonly entries = new Map<string, AttachmentUpload>();
 
+  // Comprueba tipo y tamaño antes de conservar el contenido en memoria.
   async put(upload: AttachmentUpload): Promise<StoredAttachment> {
     const allowedTypes = ['image/jpeg', 'image/png', 'application/pdf'];
     if (!allowedTypes.includes(upload.contentType)) {
@@ -42,6 +44,7 @@ export class MemoryAttachmentStorage implements AttachmentStorage {
     };
   }
 
+  // Elimina de memoria el adjunto asociado a la clave.
   async remove(key: string): Promise<void> {
     this.entries.delete(key);
   }

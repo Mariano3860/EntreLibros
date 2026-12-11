@@ -6,6 +6,7 @@ import { createNotification } from '../repositories/notificationRepository.js';
 import { recordAnalyticsEvent } from '../repositories/analyticsRepository.js';
 import { query } from '../db.js';
 
+// Crea las notificaciones correspondientes a un mensaje ya guardado.
 export async function notifyMessageRecipients(input: {
   messageId: number;
   conversationId: number;
@@ -36,6 +37,7 @@ export async function notifyMessageRecipients(input: {
   );
 }
 
+// Traduce un cambio de acuerdo en notificaciones para sus participantes.
 async function notifyAgreement(agreement: AgreementSnapshot): Promise<void> {
   const participantIds = [agreement.proposerId, agreement.participantId];
   const { rows } = await query<{ id: number; display_name: string }>(
@@ -82,6 +84,7 @@ type ReminderRow = {
   participant_name: string;
 };
 
+// Genera recordatorios de acuerdos que requieren atención de sus participantes.
 export async function createAgreementReminderNotifications(
   now = new Date()
 ): Promise<void> {
@@ -148,6 +151,7 @@ export async function createAgreementReminderNotifications(
   );
 }
 
+// Conecta los eventos de acuerdos con la creación de notificaciones.
 export function registerNotificationEvents(): void {
   agreementEvents.on('committed', (agreement: AgreementSnapshot) => {
     void notifyAgreement(agreement).catch(() => undefined);

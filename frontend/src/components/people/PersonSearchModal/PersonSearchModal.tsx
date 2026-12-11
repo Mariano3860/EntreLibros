@@ -63,6 +63,7 @@ const saveRecentSearches = (searches: string[]) => {
   }
 }
 
+// Busca personas, conserva búsquedas recientes y permite abrir sus perfiles.
 export const PersonSearchModal = ({
   isOpen,
   onClose,

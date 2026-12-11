@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 
 import styles from './RegisterPage.module.scss'
 
+// Presenta el registro y dirige al usuario al siguiente paso del acceso.
 const RegisterPage = () => {
   const navigate = useNavigate()
 

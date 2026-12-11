@@ -84,6 +84,7 @@ function relativeTime(date: Date): string {
   return `hace ${Math.floor(hours / 24)} d`;
 }
 
+// Reúne contenido y personas para descubrir en la comunidad.
 export async function getCommunityDiscovery(
   viewerId: number
 ): Promise<CommunityDiscovery> {

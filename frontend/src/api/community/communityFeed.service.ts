@@ -3,6 +3,7 @@ import { FeedItem } from '@components/feed/FeedItem.types'
 import { apiClient } from '@src/api/axios'
 import { RELATIVE_API_ROUTES } from '@src/api/routes'
 
+// Consulta las publicaciones del muro comunitario.
 export const fetchCommunityFeed = async (
   page = 0,
   size = 8

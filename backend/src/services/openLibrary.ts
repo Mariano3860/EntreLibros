@@ -47,6 +47,7 @@ const DEFAULT_FETCH_INIT: RequestInit = {
 const OPEN_LIBRARY_TIMEOUT_ENV = 'OPEN_LIBRARY_TIMEOUT_MS';
 const DEFAULT_BOOK_SEARCH_TIMEOUT_MS = 8_000;
 
+// Limita el tiempo de espera del proveedor y rechaza respuestas HTTP fallidas.
 async function getJson<T>(
   url: string,
   fetchFn: typeof fetch,
@@ -68,12 +69,14 @@ async function getJson<T>(
   return (await res.json()) as T;
 }
 
+// Construye la portada solo cuando Open Library proporciona un identificador.
 function coverUrlFromId(cover_i?: number): string | undefined {
   return typeof cover_i === 'number'
     ? `https://covers.openlibrary.org/b/id/${cover_i}-M.jpg`
     : undefined;
 }
 
+// Busca obras y adapta su primera edición al formato usado por la aplicación.
 export async function searchBooksApiResults(
   query: string,
   fetchFn: typeof fetch = fetch
@@ -112,6 +115,8 @@ export async function searchBooksApiResults(
   });
 }
 
+// Comprueba primero el ISBN y, si no se indicó, busca por título o autor.
+// Los fallos del proveedor se tratan como una comprobación sin resultado.
 export async function checkBookExists(
   params: { title?: string; author?: string; isbn?: string },
   options?: { fetchFn?: typeof fetch }

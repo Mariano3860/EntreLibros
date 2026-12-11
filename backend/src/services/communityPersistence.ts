@@ -107,6 +107,7 @@ function publicListingWhere(alias: string): string {
     AND (${alias}.expires_at IS NULL OR ${alias}.expires_at > NOW())`;
 }
 
+// Construye el muro de comunidad a partir de contenido persistido y visible.
 export async function getPersistedCommunityFeed(
   page: number,
   size: number,
@@ -253,6 +254,7 @@ export async function getPersistedCommunityFeed(
     });
 }
 
+// Reúne actividad reciente persistida para mostrarla en la comunidad.
 export async function getPersistedCommunityActivity(): Promise<
   PersistedActivityItem[]
 > {
@@ -276,6 +278,7 @@ export async function getPersistedCommunityActivity(): Promise<
   }));
 }
 
+// Prepara sugerencias de personas para la sección de comunidad.
 export async function getPersistedCommunitySuggestions(): Promise<
   PersistedSuggestionItem[]
 > {
@@ -301,6 +304,7 @@ export async function getPersistedCommunitySuggestions(): Promise<
   }));
 }
 
+// Resume los datos persistidos utilizados por las estadísticas comunitarias.
 export async function getPersistedCommunityStats(): Promise<PersistedCommunityStats> {
   const [
     kpiResult,

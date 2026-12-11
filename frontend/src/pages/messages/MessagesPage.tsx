@@ -548,9 +548,11 @@ const ChatMessageBubble = ({
   )
 }
 
+// Mantiene separadas las conversaciones de demostración de las conectadas a la API.
 export const MessagesPage = () =>
   isApiMockMode() ? <MockMessagesPage /> : <RealMessagesPage />
 
+// Gestiona conversaciones y borradores locales para la experiencia de demostración.
 const MockMessagesPage = () => {
   const {
     fixtures,
@@ -1222,6 +1224,7 @@ const MockMessagesPage = () => {
   )
 }
 
+// Combina historial persistido, borradores, acuerdos y eventos del socket de chat.
 const RealMessagesPage = () => {
   const { user } = useAuth()
   const { t } = useTranslation()
@@ -1608,6 +1611,7 @@ const RealMessagesPage = () => {
     selected,
   ])
 
+  // Envía un borrador guardado, incluidos sus adjuntos o propuesta de intercambio.
   const handleSendDraft = async (draftOverride?: ApiMessageDraft | null) => {
     const draft = draftOverride ?? draftState.query.data
     if (!draft) return

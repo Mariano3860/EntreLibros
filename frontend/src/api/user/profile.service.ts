@@ -11,6 +11,7 @@ export const profileQueryKeys = {
   current: (userId: number | undefined) => ['profile', userId] as const,
 }
 
+// Recupera los datos editables del perfil de la sesión actual.
 export const fetchProfile = async (): Promise<UserProfile> => {
   const response = await apiClient.get<UserProfile>(
     RELATIVE_API_ROUTES.USER.PROFILE,
@@ -19,6 +20,7 @@ export const fetchProfile = async (): Promise<UserProfile> => {
   return response.data
 }
 
+// Consulta la información pública de otro perfil.
 export const fetchPublicProfile = async (
   id: number
 ): Promise<PublicProfile> => {
@@ -28,6 +30,7 @@ export const fetchPublicProfile = async (
   return response.data
 }
 
+// Envía las modificaciones del perfil y devuelve los datos actualizados.
 export const updateProfile = async (
   profile: UpdateProfileRequest
 ): Promise<UserProfile> => {

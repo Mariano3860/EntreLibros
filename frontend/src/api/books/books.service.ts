@@ -43,6 +43,7 @@ export type PersonalBookRelationsFilters = Omit<
   tab?: PersonalBookRelationsTab
 }
 
+// Añade solo filtros definidos y no vacíos a la consulta del catálogo.
 const appendFilters = (
   params: URLSearchParams,
   filters: Record<string, unknown>
@@ -52,6 +53,7 @@ const appendFilters = (
   })
 }
 
+// Comprueba la estructura de paginación antes de entregar datos a las vistas.
 const hasValidCatalogPage = (value: unknown): value is ApiBookCatalogPage => {
   if (!value || typeof value !== 'object') return false
   const page = (value as { page?: unknown }).page
@@ -73,6 +75,7 @@ const hasValidCatalogPage = (value: unknown): value is ApiBookCatalogPage => {
   )
 }
 
+// Recupera la lista de libros que coincide con los filtros indicados.
 export const fetchBooks = async (
   filters: BookCatalogFilters = {}
 ): Promise<ApiBook[]> => {
@@ -92,6 +95,7 @@ export const fetchBooks = async (
   return response.data
 }
 
+// Consulta el catálogo público paginado y valida la respuesta recibida.
 export const fetchPublicBookCatalog = async (
   filters: BookCatalogFilters = {}
 ): Promise<ApiBookCatalogPage> => {
@@ -108,6 +112,7 @@ export const fetchPublicBookCatalog = async (
   return response.data
 }
 
+// Las relaciones personales incluyen, además de la página, contadores por pestaña.
 const hasValidBookRelationsPage = (
   value: unknown
 ): value is ApiBookRelationsPage => {
@@ -122,6 +127,7 @@ const hasValidBookRelationsPage = (
   )
 }
 
+// Obtiene los libros relacionados con el usuario y los totales de cada pestaña.
 export const fetchBookRelations = async (
   filters: PersonalBookRelationsFilters = {}
 ): Promise<ApiBookRelationsPage> => {
@@ -138,6 +144,7 @@ export const fetchBookRelations = async (
   return response.data
 }
 
+// Carga una página del carrusel de inicio y comprueba sus indicadores de navegación.
 export const fetchHomeBooks = async (offset = 0): Promise<ApiHomeBooksPage> => {
   const response = await apiClient.get<ApiHomeBooksPage>(
     `${RELATIVE_API_ROUTES.BOOKS.HOME}?limit=5&offset=${offset}`
@@ -156,6 +163,7 @@ export const fetchHomeBooks = async (offset = 0): Promise<ApiHomeBooksPage> => {
   return response.data
 }
 
+// Envía una publicación nueva y exige que la API devuelva su identificador.
 export const publishBook = async (
   payload: PublishBookPayload
 ): Promise<PublishBookResponse> => {

@@ -34,6 +34,7 @@ const publicationStatuses: PublicationStatus[] = [
   'exchanged',
 ]
 
+// Muestra una publicación y permite al propietario editar sus datos y fotografías.
 export const BookDetailModal: React.FC<BookDetailModalProps> = ({
   isOpen,
   bookId,
@@ -182,6 +183,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
       })
   }, [refetch])
 
+  // Envía las modificaciones y refleja el resultado en la vista de detalle.
   const handleSave = async () => {
     if (!bookId || !hasChanges) return
 
@@ -245,6 +247,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
     handleOfferChange({ tradePreferences: nextPreferences })
   }
 
+  // Prepara las imágenes seleccionadas para incorporarlas a la edición.
   const handleImageFiles = async (files: FileList | null) => {
     if (!files || !book) return
 

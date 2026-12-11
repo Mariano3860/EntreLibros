@@ -57,6 +57,7 @@ type UseCornerFormParams = {
   t: TFunction
 }
 
+// Gestiona datos, validación, navegación y borrador del formulario de rincón.
 export const useCornerForm = ({
   isOpen,
   onClose,
@@ -132,6 +133,7 @@ export const useCornerForm = ({
     }
   }, [baselineDraft, isOpen, serializableState])
 
+  // Guarda el progreso serializable para que pueda recuperarse después.
   const handleSaveDraft = useCallback(() => {
     saveNow(serializableState)
     toast.success(t('publishCorner.draftSaved'))
@@ -294,6 +296,7 @@ export const useCornerForm = ({
     }))
   }, [])
 
+  // Envía el rincón cuando el formulario cumple las condiciones de publicación.
   const handlePublish = useCallback(async () => {
     if (!state.photo) return
     const payload: PublishCornerPayload = {

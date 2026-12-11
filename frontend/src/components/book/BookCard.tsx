@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import styles from './BookCard.module.scss'
 
+// Representa el resumen de un libro y expone las acciones recibidas de la vista.
 export const BookCard: React.FC<BookCardProps> = ({
   title,
   author,

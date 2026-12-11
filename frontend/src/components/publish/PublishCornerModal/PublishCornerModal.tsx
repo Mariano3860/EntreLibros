@@ -18,6 +18,7 @@ type PublishCornerModalProps = {
   onCreated: (cornerId: string) => void
 }
 
+// Presenta los pasos para crear un rincón y delega su estado al formulario.
 export const PublishCornerModal: React.FC<PublishCornerModalProps> = ({
   isOpen,
   onClose,

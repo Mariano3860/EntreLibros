@@ -43,6 +43,7 @@ const pinClassNames: Record<MapPinKind, string> = {
   publication: styles.publicationPin,
 }
 
+// Construye el icono del marcador según su tipo y si está seleccionado.
 const createMapPinIcon = (kind: MapPinKind, selected = false) => {
   const iconSize = selected ? 42 : 32
   const selectedClass = selected ? ` ${styles.selectedPin}` : ''
@@ -94,6 +95,7 @@ const areBoundsEquivalent = (left: MapBoundingBox, right: MapBoundingBox) =>
   Math.abs(left.east - right.east) < 0.00001 &&
   Math.abs(left.west - right.west) < 0.00001
 
+// Convierte los límites visibles de Leaflet al formato utilizado por la API.
 const getMapBounds = (map: LeafletMap): MapBoundingBox | null => {
   if (typeof map.getBounds !== 'function') return null
   const bounds = map.getBounds()
@@ -303,6 +305,7 @@ const publicationToPin = (publication: MapPublicationPin): MapPin => ({
   data: publication,
 })
 
+// Renderiza el mapa y sincroniza marcadores, selección y área visible con la página.
 export const MapCanvas = ({
   bbox,
   corners,

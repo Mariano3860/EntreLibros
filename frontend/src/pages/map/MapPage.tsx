@@ -100,6 +100,7 @@ const toDisplayCorner = (
   isOpenNow: corner.isOpenNow,
 })
 
+// Coordina el mapa, sus filtros, la ubicación y el detalle del elemento seleccionado.
 export const MapPage = () => {
   const { fixtures } = useMockExperience()
   const { theme } = useTheme()
@@ -348,6 +349,7 @@ export const MapPage = () => {
     [mapCorners]
   )
 
+  // Seleccionar un marcador abre su información en el panel lateral.
   const handleSelectPin = useCallback((pin: MapPin) => {
     setSelectionDismissed(false)
     setSelectedPin(pin)
