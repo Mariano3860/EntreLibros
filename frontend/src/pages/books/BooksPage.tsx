@@ -191,6 +191,7 @@ const BookResults = ({
   )
 }
 
+// Coordina las pestañas de libros, los filtros de la URL y las acciones de publicación.
 export const BooksPage = () => {
   const { user, isAuthenticated, isLoading } = useAuth()
   const { runIfAuthenticated } = useAuthRequired()
@@ -227,6 +228,7 @@ export const BooksPage = () => {
   const hasActiveFilters = hasFilterValue(searchParams)
   const showPublicDiscovery = activeTab === 'all' && search.trim().length > 0
 
+  // Cambiar filtros vuelve a la primera página para evitar resultados fuera de rango.
   const updateParams = useCallback(
     (updates: Record<string, string | undefined>) => {
       setSearchParams((current) => {

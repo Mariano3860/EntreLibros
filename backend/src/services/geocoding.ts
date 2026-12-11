@@ -92,6 +92,7 @@ const buildSecondaryLabel = (address: NominatimAddress | undefined) => {
   return parts.join(', ');
 };
 
+// Consulta el proveedor de geocodificación y adapta sus sugerencias de dirección.
 export const fetchGeocodingSuggestions = async (
   query: string,
   locale?: string

@@ -8,6 +8,7 @@ import { getSafeReturnTo } from '@src/contexts/auth/AuthRequiredContext'
 
 import styles from './LoginPage.module.scss'
 
+// Aloja el formulario de acceso y gestiona la navegación tras iniciar sesión.
 const LoginPage = () => {
   const { t } = useTranslation()
   const [searchParams] = useSearchParams()

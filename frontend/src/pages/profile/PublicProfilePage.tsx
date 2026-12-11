@@ -31,6 +31,7 @@ const toProfileId = (value: string | undefined) => {
 const profileInitials = (profile: PublicProfile) =>
   profile.alias.slice(0, 2).toUpperCase()
 
+// Presenta el perfil público y las acciones disponibles para la persona visitante.
 export const PublicProfilePage = () => {
   const { id: rawId } = useParams<{ id: string }>()
   const profileId = toProfileId(rawId)

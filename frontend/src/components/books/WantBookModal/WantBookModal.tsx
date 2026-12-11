@@ -59,6 +59,7 @@ const formFromBook = (book?: WantBookSource): WantBookForm => ({
   acceptedTerms: false,
 })
 
+// Permite identificar y publicar un libro que la persona está buscando.
 export const WantBookModal: React.FC<WantBookModalProps> = ({
   isOpen,
   initialBook,
@@ -110,6 +111,7 @@ export const WantBookModal: React.FC<WantBookModalProps> = ({
     setSearchQuery('')
   }
 
+  // Evita el envío tradicional del formulario y tramita la solicitud mediante la API.
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const payload: CreateWantBookPayload = {

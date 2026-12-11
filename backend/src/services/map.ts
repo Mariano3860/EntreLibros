@@ -180,6 +180,7 @@ const APPROXIMATION_OFFSET_METERS = 150;
 // Public map coordinates deliberately differ from stored coordinates so a map
 // response cannot become an alternate channel for a Corner's exact location.
 
+// Calcula una posición pública aproximada sin devolver las coordenadas guardadas.
 export const getDisplayCoordinates = (
   corner: CommunityCornerEntity
 ): { lat: number; lon: number; approximate: boolean } => {
@@ -454,6 +455,7 @@ const withinBounds = (
   return coordinates.lon >= bbox.west || coordinates.lon <= bbox.east;
 };
 
+// Combina los elementos del mapa y aplica límites, búsqueda y filtros espaciales.
 export async function getMapData(query: MapQuery): Promise<MapResponse> {
   const searchTerm = query.search.trim();
   const normalizedSearch = searchTerm.toLowerCase();

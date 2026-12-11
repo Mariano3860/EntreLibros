@@ -15,6 +15,7 @@ export class AgreementStateError extends Error {
   }
 }
 
+// Centraliza las transiciones permitidas; cancelar o rechazar exige un motivo.
 export function transitionAgreement(
   state: AgreementState,
   command: AgreementCommand,

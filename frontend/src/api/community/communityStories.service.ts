@@ -8,6 +8,7 @@ export type CreateCommunityStoryPayload = {
   bookListingId?: string | null
 }
 
+// Envía una nueva historia para publicarla en la comunidad.
 export const createCommunityStory = async (
   payload: CreateCommunityStoryPayload
 ): Promise<FeedItem> => {

@@ -26,6 +26,7 @@ const points = (values: readonly number[]) =>
         )
         .join(' ')
 
+// Presenta las métricas y tendencias disponibles para la comunidad.
 export const StatsPage = () => {
   const { t } = useTranslation()
   const [days, setDays] = useState<7 | 30 | 90>(30)

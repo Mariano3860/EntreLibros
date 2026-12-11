@@ -153,6 +153,7 @@ export const messageQueryKeys = {
     [...messageQueryKeys.all, 'draft', conversationId] as const,
 }
 
+// Obtiene las conversaciones accesibles para la sesión actual.
 export async function fetchConversations(): Promise<ApiConversation[]> {
   const response = await apiClient.get<{ conversations: ApiConversation[] }>(
     RELATIVE_API_ROUTES.MESSAGES.CONVERSATIONS
@@ -160,6 +161,7 @@ export async function fetchConversations(): Promise<ApiConversation[]> {
   return response.data.conversations
 }
 
+// Busca contactos con quienes iniciar una conversación.
 export async function fetchMessagingContacts(
   search = ''
 ): Promise<MessagingContact[]> {
@@ -170,6 +172,7 @@ export async function fetchMessagingContacts(
   return response.data.contacts
 }
 
+// Solicita una conversación con la persona indicada, opcionalmente en modo silencioso.
 export async function createConversation(
   participantId: number,
   options?: { silent?: boolean }
@@ -184,6 +187,7 @@ export async function createConversation(
   return response.data.conversation
 }
 
+// Oculta la conversación para el usuario actual sin eliminarla para la otra persona.
 export async function deleteConversation(
   conversationId: number
 ): Promise<void> {
@@ -192,6 +196,7 @@ export async function deleteConversation(
   )
 }
 
+// Recupera el borrador guardado de una conversación, si existe.
 export async function fetchMessageDraft(
   conversationId: number
 ): Promise<ApiMessageDraft | null> {
@@ -201,6 +206,7 @@ export async function fetchMessageDraft(
   return response.data.draft
 }
 
+// Guarda texto y adjunto; la revisión permite detectar cambios concurrentes.
 export async function saveMessageDraft(input: {
   conversationId: number
   body: string
@@ -218,6 +224,7 @@ export async function saveMessageDraft(input: {
   return response.data.draft
 }
 
+// Descarta el borrador y, si se proporciona, envía su revisión a la API.
 export async function deleteMessageDraft(
   conversationId: number,
   revision?: number
@@ -227,6 +234,7 @@ export async function deleteMessageDraft(
   })
 }
 
+// Envía el borrador persistido con una clave de cliente para identificar el envío.
 export async function sendMessageDraft(input: {
   conversationId: number
   clientKey: string
@@ -242,6 +250,7 @@ export async function sendMessageDraft(input: {
   return response.data.message
 }
 
+// Consulta mensajes posteriores a una secuencia, con un límite de página.
 export async function fetchMessageHistory(
   conversationId: number,
   after = 0,
@@ -254,6 +263,7 @@ export async function fetchMessageHistory(
   return response.data
 }
 
+// Obtiene los libros disponibles para adjuntar o proponer en la conversación.
 export async function fetchConversationBooks(
   conversationId: number
 ): Promise<ConversationBooks> {
@@ -263,6 +273,7 @@ export async function fetchConversationBooks(
   return response.data
 }
 
+// Envía un mensaje directo con su clave de cliente y metadatos de adjunto.
 export async function sendPersistedMessage(input: {
   conversationId: number
   clientKey: string
@@ -276,6 +287,7 @@ export async function sendPersistedMessage(input: {
   return response.data.message
 }
 
+// Comunica hasta qué secuencia se han leído los mensajes de la conversación.
 export async function markMessagesRead(
   conversationId: number,
   sequence: number

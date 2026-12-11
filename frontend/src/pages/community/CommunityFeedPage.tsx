@@ -53,6 +53,7 @@ const localizeCornerActivity = (
   return value ?? t('community.ui.noActivity')
 }
 
+// Selecciona la experiencia de comunidad y coordina el muro, personas y rincones.
 export const CommunityFeedPage = () => {
   const { fixtures, socialPosts, publishStory } = useMockExperience()
   const { t } = useTranslation()
@@ -66,6 +67,7 @@ export const CommunityFeedPage = () => {
 
   if (!mockMode) return <RealCommunityPage navigate={navigate} />
 
+  // En modo de demostración, publica el texto en el estado local de la experiencia.
   const submitStory = (event: FormEvent) => {
     event.preventDefault()
     if (!storyText.trim()) return

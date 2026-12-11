@@ -16,6 +16,7 @@ export type ToggleCommunityLikeResponse = {
   likes: number
 }
 
+// Cambia la interacción de interés de la publicación indicada.
 export const toggleCommunityLike = async (
   postType: CommunityPostType,
   postId: string
@@ -33,6 +34,7 @@ export const toggleCommunityLike = async (
   return response.data
 }
 
+// Recupera los comentarios asociados a una publicación de comunidad.
 export const fetchCommunityComments = async (
   postType: CommunityPostType,
   postId: string
@@ -49,6 +51,7 @@ export const fetchCommunityComments = async (
   return response.data
 }
 
+// Publica un comentario en la entrada indicada.
 export const createCommunityComment = async (
   postType: CommunityPostType,
   postId: string,

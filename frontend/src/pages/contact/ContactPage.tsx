@@ -14,6 +14,7 @@ import { isApiMockMode } from '@src/utils/runtimeEnv'
 
 import styles from './ContactPage.module.scss'
 
+// Presenta el formulario de contacto adecuado al modo de funcionamiento activo.
 export const ContactPage = () => {
   const { t } = useTranslation()
   const { faqs, helpCategories } = getHelpContent(t)

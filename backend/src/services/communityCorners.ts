@@ -376,6 +376,7 @@ const projectToBounds = (
   };
 };
 
+// Busca rincones cercanos y los transforma en resúmenes para la comunidad.
 export const listNearbyCorners = async (
   options: NearbyCornersOptions = {}
 ): Promise<CommunityCornerSummaryDto[]> => {
@@ -400,6 +401,7 @@ export const listNearbyCorners = async (
   }));
 };
 
+// Proyecta ubicaciones públicas aproximadas a las coordenadas del minimapa.
 export const getCornersMap = async (): Promise<CommunityCornerMapDto> => {
   const corners = await listCornersForMap(MINI_MAP_BOUNDS);
 
@@ -426,6 +428,7 @@ export const getCornersMap = async (): Promise<CommunityCornerMapDto> => {
   return { pins, description: DEFAULT_DESCRIPTION };
 };
 
+// Protege borradores y rincones sin consentimiento o pendientes de revisión.
 export const getPublicCornerDetail = async (
   id: string,
   viewerId?: number
@@ -473,6 +476,7 @@ export const getPublicCornerDetail = async (
   };
 };
 
+// Valida los datos del formulario antes de crear el rincón para su propietario.
 export const publishCorner = async (
   payload: PublishCornerPayload,
   ownerId: number
@@ -508,6 +512,7 @@ export const publishCorner = async (
   };
 };
 
+// Solo el propietario puede editar; los cambios editoriales reinician la revisión.
 export const editCorner = async (
   id: string,
   ownerId: number,
@@ -566,6 +571,7 @@ export const editCorner = async (
   });
 };
 
+// Guarda la decisión editorial y su motivo en el rincón correspondiente.
 export const updateCornerEditorialStatus = async (
   id: string,
   status: PublishCornerEditorialStatus,

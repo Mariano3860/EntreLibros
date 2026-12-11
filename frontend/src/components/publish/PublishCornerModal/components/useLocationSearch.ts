@@ -13,6 +13,7 @@ type UseLocationSearchParams = {
 
 const SEARCH_DEBOUNCE_MS = 250
 
+// Coordina la búsqueda de direcciones, las sugerencias y su selección por teclado.
 export const useLocationSearch = ({
   state,
   t,

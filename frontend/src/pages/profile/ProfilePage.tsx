@@ -72,6 +72,7 @@ const ProfileState = ({ text, error = false }: ProfileStateProps) => (
   </BaseLayout>
 )
 
+// Carga y permite editar los datos, preferencias y foto del perfil propio.
 export const ProfilePage = () => {
   const { fixtures } = useMockExperience()
   const { user } = useAuth()
@@ -239,6 +240,7 @@ export const ProfilePage = () => {
     setEditing(false)
   }
 
+  // Prepara la imagen elegida para su validación y recorte antes de guardarla.
   const handlePhotoChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) return

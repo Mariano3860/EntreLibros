@@ -50,6 +50,7 @@ export function setContactMessageNotifier(
   notifier = handler;
 }
 
+// Normaliza espacios y correo antes de validar y guardar el mensaje.
 function sanitizePayload(
   payload: ContactMessagePayload
 ): CreateContactMessageInput {
@@ -60,6 +61,7 @@ function sanitizePayload(
   };
 }
 
+// Reúne errores por campo para que el formulario pueda mostrarlos juntos.
 function validatePayload(payload: CreateContactMessageInput): void {
   const errors: Record<string, string> = {};
 
@@ -86,6 +88,7 @@ function validatePayload(payload: CreateContactMessageInput): void {
   }
 }
 
+// Guarda el mensaje validado; un fallo al notificar no deshace su persistencia.
 export async function submitContactMessage(
   payload: ContactMessagePayload
 ): Promise<ContactMessage> {

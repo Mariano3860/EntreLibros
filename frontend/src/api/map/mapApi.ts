@@ -19,6 +19,7 @@ export const mapKeys = {
     ] as const,
 }
 
+// Solicita los elementos del área visible con los filtros seleccionados.
 export const fetchMapData = async (
   input: MapQueryInput
 ): Promise<MapResponse> => {

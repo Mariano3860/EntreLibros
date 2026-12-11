@@ -112,6 +112,7 @@ const useBodyScrollLock = (isOpen: boolean) => {
   }, [isOpen])
 }
 
+// Guía la identificación, oferta y revisión de un libro, con soporte de borradores.
 export const PublishBookModal: React.FC<PublishBookModalProps> = ({
   isOpen,
   onClose,
@@ -428,12 +429,14 @@ export const PublishBookModal: React.FC<PublishBookModalProps> = ({
     [isPending, state.acceptedTerms]
   )
 
+  // Conserva el progreso para retomarlo más adelante.
   const handleSaveDraft = useCallback(() => {
     setAutosaveEnabled(true)
     saveNow(serializableState)
     toast.success(t('publishBook.draftSaved'))
   }, [saveNow, serializableState, setAutosaveEnabled, t])
 
+  // Valida y envía los datos reunidos en los pasos del formulario.
   const handlePublish = useCallback(async () => {
     const payload: PublishBookPayload = {
       metadata: {

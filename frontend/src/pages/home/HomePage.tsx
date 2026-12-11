@@ -29,6 +29,7 @@ import { isApiMockMode } from '@src/utils/runtimeEnv'
 
 import styles from './HomePage.module.scss'
 
+// Reúne recomendaciones, actividad y estadísticas según la sesión y el modo de datos.
 export const HomePage = () => {
   const { isAuthenticated, isLoading, user } = useAuth()
   const { runIfAuthenticated } = useAuthRequired()
@@ -41,6 +42,7 @@ export const HomePage = () => {
   const [railDirection, setRailDirection] = useState<'next' | 'previous'>(
     'next'
   )
+  // Al iniciar contacto, abre la conversación creada desde el detalle del libro.
   const handleContactSuccess = useCallback(
     (conversation: { id: number }) => {
       setSelectedBook(null)

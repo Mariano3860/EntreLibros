@@ -7,7 +7,7 @@ import styles from './BaseLayout.module.scss'
 import type { BaseLayoutProps } from './BaseLayout.types'
 
 /**
- * Layout principal de la aplicación.
+ * Envuelve las vistas con la estructura y navegación compartidas.
  * TODO: revisar accesibilidad del contenedor principal.
  */
 export const BaseLayout = ({

@@ -112,6 +112,7 @@ export type UpdatePublicationResult =
   | { kind: 'invalid_transition' }
   | { kind: 'updated'; publication: Publication };
 
+// Devuelve el detalle solo si el visitante puede ver la publicación.
 export async function getPublicationById(
   id: number,
   viewerId?: number
@@ -128,6 +129,7 @@ export async function getPublicationById(
   return toPublication(listing);
 }
 
+// Verifica propiedad y estado; los cambios de contenido vuelven a revisión editorial.
 export async function updatePublication(
   id: number,
   viewerId: number,
@@ -165,6 +167,7 @@ export async function updatePublication(
   return { kind: 'updated', publication: toPublication(updated) };
 }
 
+// Identifica los campos cuya modificación requiere una nueva revisión.
 function hasEditorialContentChange(input: PublicationUpdateInput): boolean {
   return (
     input.title !== undefined ||
@@ -182,6 +185,7 @@ function hasEditorialContentChange(input: PublicationUpdateInput): boolean {
   );
 }
 
+// Impide pasar desde un estado final a otro estado de la publicación.
 function isValidStatusTransition(
   current: PublicationStatus,
   next: PublicationStatus
@@ -198,6 +202,7 @@ function isValidStatusTransition(
   return transitions[current].includes(next);
 }
 
+// El propietario puede ver su anuncio; para terceros se aplican privacidad y moderación.
 function canAccessListing(listing: BookListing, viewerId?: number) {
   if (viewerId !== undefined && listing.userId === viewerId) {
     return true;
@@ -229,6 +234,7 @@ function canAccessListing(listing: BookListing, viewerId?: number) {
   return true;
 }
 
+// Adapta el registro persistido al detalle de publicación que consume la API.
 function toPublication(listing: BookListing): Publication {
   const status = resolvePublicationStatus(listing);
   const images = buildPublicationImages(listing.images, listing);
@@ -285,6 +291,7 @@ function toPublication(listing: BookListing): Publication {
   };
 }
 
+// Unifica las distintas representaciones persistidas del estado de publicación.
 export function resolvePublicationStatus(
   listing: BookListing
 ): PublicationStatus {

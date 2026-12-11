@@ -3,6 +3,7 @@ import { RELATIVE_API_ROUTES } from '@api/routes'
 
 import type { CommunityDiscovery } from './discovery.types'
 
+// Recupera las sugerencias y el contenido de descubrimiento comunitario.
 export const fetchCommunityDiscovery =
   async (): Promise<CommunityDiscovery> => {
     const response = await apiClient.get<CommunityDiscovery>(
@@ -22,6 +23,7 @@ export const fetchCommunityDiscovery =
 
 export type FollowResponse = { following: boolean; userId: string }
 
+// Solicita seguir a una persona de la comunidad.
 export const followCommunityUser = async (
   userId: string
 ): Promise<FollowResponse> => {
@@ -31,6 +33,7 @@ export const followCommunityUser = async (
   return response.data
 }
 
+// Solicita dejar de seguir a una persona de la comunidad.
 export const unfollowCommunityUser = async (
   userId: string
 ): Promise<FollowResponse> => {

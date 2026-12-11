@@ -19,6 +19,7 @@ export type MvpMetrics = {
 
 const validDays = new Set([7, 30, 90]);
 
+// Calcula métricas y embudo para el período y la zona solicitados.
 export async function getMvpMetrics(
   days = 30,
   zone = 'all',

@@ -29,6 +29,7 @@ interface Props {
   post?: CommunityPostReference
 }
 
+// Agrupa las acciones sociales de una publicación y su estado de interacción.
 export const FeedActions = ({
   initialLikes = 0,
   initialLiked,
@@ -116,6 +117,7 @@ export const FeedActions = ({
     })
   }
 
+  // Tramita el comentario sin recargar la página y actualiza la interacción visible.
   const handleCommentSubmit = (event: FormEvent) => {
     event.preventDefault()
     const body = commentBody.trim()

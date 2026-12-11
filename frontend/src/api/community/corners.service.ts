@@ -15,6 +15,7 @@ export const cornerKeys = {
   detail: (id: string) => [...cornerKeys.all, id] as const,
 }
 
+// Recupera los rincones cercanos mostrados en la comunidad.
 export const fetchNearbyCorners = async (): Promise<
   CommunityCornerSummary[]
 > => {
@@ -29,6 +30,7 @@ export const fetchNearbyCorners = async (): Promise<
   return response.data
 }
 
+// Obtiene los marcadores preparados para el minimapa comunitario.
 export const fetchCornersMap = async (): Promise<CommunityCornerMap> => {
   const response = await apiClient.get<CommunityCornerMap>(
     RELATIVE_API_ROUTES.COMMUNITY.CORNERS.MAP
@@ -41,6 +43,7 @@ export const fetchCornersMap = async (): Promise<CommunityCornerMap> => {
   return response.data
 }
 
+// Envía los datos necesarios para publicar un rincón.
 export const createCorner = async (
   payload: PublishCornerPayload
 ): Promise<PublishCornerResponse> => {
@@ -52,6 +55,7 @@ export const createCorner = async (
   return response.data
 }
 
+// Consulta el detalle público de un rincón concreto.
 export const fetchCornerDetail = async (
   id: string
 ): Promise<CommunityCornerDetail> => {
@@ -64,6 +68,7 @@ export const fetchCornerDetail = async (
   return response.data
 }
 
+// Guarda los cambios permitidos en un rincón existente.
 export const updateCorner = async (
   id: string,
   payload: UpdateCornerPayload

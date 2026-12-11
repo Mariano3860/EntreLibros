@@ -3,6 +3,7 @@ import { RELATIVE_API_ROUTES } from '@src/api/routes'
 
 import { ApiBookSearchResult } from './searchBooks.types'
 
+// Busca metadatos de libros para ayudar a identificar una publicación.
 export const searchBooks = async (
   query: string
 ): Promise<ApiBookSearchResult[]> => {

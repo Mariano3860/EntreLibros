@@ -17,6 +17,7 @@ import { notifyMessageRecipients } from './notifications.js';
 
 type MessageCommandResult = SendMessageResult | SendMessageDraftResult;
 
+// Difunde únicamente mensajes ya persistidos y registra sus efectos asociados.
 async function publishCommittedMessage(
   message: PersistedMessage,
   agreementId?: number
@@ -49,6 +50,7 @@ async function publishCommittedMessage(
   publishMessage(message);
 }
 
+// Responde solo si la conversación tiene un bot y evita duplicados con la clave del mensaje.
 async function sendBotReply(message: PersistedMessage): Promise<void> {
   const botId = await findBotIdForConversation(
     message.conversationId,
@@ -65,6 +67,7 @@ async function sendBotReply(message: PersistedMessage): Promise<void> {
   if (botResult.created) await publishCommittedMessage(botResult.message);
 }
 
+// Un reintento que recupera un mensaje existente no debe volver a emitir sus efectos.
 async function completeMessageCommand(
   result: MessageCommandResult,
   options: { agreementId?: number; replyWithBot: boolean }
@@ -74,6 +77,7 @@ async function completeMessageCommand(
   if (options.replyWithBot) await sendBotReply(result.message);
 }
 
+// Persiste un mensaje directo antes de notificarlo y generar la respuesta del bot.
 export async function sendDirectMessageCommand(
   input: SendMessageInput
 ): Promise<SendMessageResult> {
@@ -82,6 +86,7 @@ export async function sendDirectMessageCommand(
   return result;
 }
 
+// Envía el borrador persistido y comunica también el acuerdo que pudiera crear.
 export async function sendDraftMessageCommand(
   input: SendMessageDraftInput
 ): Promise<SendMessageDraftResult> {
